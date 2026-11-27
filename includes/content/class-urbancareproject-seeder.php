@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class UrbanCareProject_Seeder {
 	const PROJECT_ID_OPTION = 'ucp_canonical_project_id';
 	const SEED_VERSION_OPTION = 'ucp_content_seed_version';
-	const SEED_VERSION = '5';
+	const SEED_VERSION = '6';
 
 	public function seed() {
 		$this->seed_terms();
@@ -90,13 +90,21 @@ class UrbanCareProject_Seeder {
 		$project_id = self::canonical_project_id();
 		if ( $project_id ) {
 			update_option( self::PROJECT_ID_OPTION, $project_id, false );
+			if ( 'publish' !== get_post_status( $project_id ) ) {
+				wp_update_post(
+					array(
+						'ID'          => $project_id,
+						'post_status' => 'publish',
+					)
+				);
+			}
 			return;
 		}
 
 		$project_id = wp_insert_post(
 			array(
 				'post_type'    => 'ucp_project',
-				'post_status'  => 'draft',
+				'post_status'  => 'publish',
 				'post_title'   => 'Urban Care Here',
 				'post_excerpt' => 'A multidisciplinary and participatory research initiative studying how rapid urban growth transforms land, environments, health, and everyday life, beginning in Kitengela.',
 				'post_content' => '<p>Small towns such as Kitengela are growing rapidly in population and area. Agricultural land, pasture, and natural areas are being converted into residential plots, reshaping landscapes, livelihoods, access to services, and patterns of environmental exposure.</p><p>Urban Care brings environmental science, social science, spatial analysis, and public health together at the territorial scale. The project combines long-term research with the knowledge of residents, schools, clinics, NGOs, and public authorities.</p><p>Urban Care approaches care in two connected ways: paying close attention to the conditions that make a place habitable, and acting to maintain those conditions over time.</p>',
@@ -130,43 +138,181 @@ class UrbanCareProject_Seeder {
 	}
 
 	private function seed_pages() {
-		$project_id = self::canonical_project_id();
-		$project    = $project_id ? get_post( $project_id ) : null;
-		$pages      = array(
-			'home' => array(
-				'title'   => 'Home',
-				'excerpt' => 'Homepage hero slideshow. Add the slideshow images to the Gallery below, in the order they should appear.',
-				'content' => '<p>The images in this page\'s Gallery are shown, in order, as the homepage hero slideshow.</p>',
-			),
+		$pages = array(
 			'research' => array(
-				'title'   => 'Research',
-				'excerpt' => $project && $project->post_excerpt ? $project->post_excerpt : 'How Urban Care studies land, environment, health, and everyday life across a rapidly changing Kitengela.',
-				'content' => $project && $project->post_content ? $project->post_content : '<p>Urban Care brings environmental science, social science, spatial analysis, and public health together to understand rapid urban change in Kitengela.</p>',
-			),
-			'observatory' => array(
-				'title'   => 'Observatory',
-				'excerpt' => 'A spatial research platform connecting study sites, field activities, environmental evidence, and changing landscapes.',
-				'content' => '<p>Follow Urban Care across Kitengela through study sites, field activities, environmental evidence, and the changing landscapes that connect them.</p>',
-			),
-			'public-policies' => array(
-				'title'   => 'Public Policies',
-				'excerpt' => 'Research-to-policy exchange supporting municipal planning, land governance, and public action.',
-				'content' => '<p>Urban Care works with municipal teams to connect research evidence with planning, land governance, environmental management, health, and citizen participation.</p>',
+				'title'   => 'Researching urban change as a living system.',
+				'excerpt' => 'A multidisciplinary and participatory initiative focused on small towns and peri-urban areas in Kenya, beginning in Kitengela, Kajiado County.',
+				'meta'    => array(
+					'_ucp_hero_eyebrow'    => 'The Urban CARE project',
+					'_ucp_seo_title'       => 'Research | Urban CARE',
+					'_ucp_seo_description' => 'Explore Urban CARE\'s complete research context, objectives, methods, work packages, and study sites in Kitengela, Kenya.',
+				),
+				'content' => '<h2>Context</h2>' .
+					'<p>Urban CARE is a multidisciplinary and participatory research initiative focused on small towns and peri-urban areas in Kenya, with a first case study in Kitengela town, Kajiado County. The project is funded by Institut de recherche pour le développement (IRD), the French National Research Institute for Sustainable Development.</p>' .
+					'<p>Small towns like Kitengela are experiencing very rapid spatial and demographic growth, accompanied by massive land-use changes. Agricultural lands, pastures, and natural areas are increasingly converted into residential plots, reshaping local landscapes and livelihoods.</p>' .
+					'<p>The project is centred on three main themes: urbanization dynamics, environment, and health. It focuses on areas that remain rural yet face strong urban pressure, exploring the future of urban life and the habitability of these rapidly changing landscapes.</p>' .
+					'<p>The concept of care draws on geographer Michel Lussault\'s work, who defines it in two ways: to care about, by paying attention to something, and to take care of, by maintaining and managing it sustainably. Urbanization creates living environments where humans, plants, and animals coexist, but these spaces often face serious threats to their habitability.</p>' .
+					'<p>Environmental concerns such as biodiversity protection, vegetation preservation, and restoration of permeable soils, wetlands, and watercourses, as well as living conditions and health, are frequently overlooked or inadequately addressed by authorities. The ecological functions of soil, including its biological, hydrological, and climatic roles, are rarely considered in urban planning.</p>' .
+					'<p>Most studies of urbanization dynamics are mono-disciplinary and do not consider these processes systemically at the territorial level. They address questions such as access to services, agricultural markets, drivers of land sales, or pollution, but rarely adopt a long-term, longitudinal perspective. Scientific outputs are also often limited to written reports, with little exploration of photography, video, or sound as forms of dissemination.</p>' .
+					'<h2>Main objectives</h2>' .
+					'<p>Urban CARE adopts a systemic approach to study the specific environments where land-use changes occur, bringing together expertise in environmental sciences, social sciences, and public health. The project actively involves local actors, including residents, schools, health clinics, and NGOs.</p>' .
+					'<ul>' .
+					'<li>Build science-society and public-policy dialogues.</li>' .
+					'<li>Measure environmental transformations, including land-use changes, access to services, pollution in air, water, soil, and dust, biodiversity, and the ecological functions of soils and wetlands in fast-growing urban environments.</li>' .
+					'<li>Assess the social dimensions of environmental change and local experiences of urbanization-related risks.</li>' .
+					'<li>Provide tools and open-access data to support evidence-based urban planning, land governance, and public-health strategies.</li>' .
+					'<li>Develop indicators and dashboards aligned with Sustainable Development Goals 1, 2, 6, 9, and 11 to guide decisions on urban growth, environmental sustainability, and territorial management.</li>' .
+					'<li>Develop innovative ways of sharing scientific data.</li>' .
+					'</ul>' .
+					'<h2>Methodology</h2>' .
+					'<p>Quantitative, qualitative, environmental, and spatial approaches are designed to work together.</p>' .
+					'<h3>Land cover and land-use changes</h3>' .
+					'<p>Spatial analyses integrate remote-sensing data, manual interpretation of Google Earth imagery, and cadastral maps to track land-use changes over time.</p>' .
+					'<h3>Land markets and access to services</h3>' .
+					'<p>Household surveys use structured questionnaires to analyse access to electricity, water, waste management, and sanitation. Qualitative interviews explore residential mobility, land-market dynamics, and local perceptions of environmental change.</p>' .
+					'<h3>Pollution and environmental transformations</h3>' .
+					'<p>Environmental quality is measured through targeted monitoring of air, water, and soil. Portable devices assess air pollution across multiple sampling points, while the project also examines surface dust. AERMOD dispersion modelling simulates the spread of pollutants under different conditions. Water analyses address microbial contamination in boreholes and major water bodies, including the Athi River, Kisuju, Green Valley, and Ilkeek Lemedungi. Soil sampling targets quarries, industrial yards, roadside corridors, dumpsites, and residential edges, using composite topsoil samples from 0 to 15 centimetres where atmospheric deposition and surface runoff accumulate.</p>' .
+					'<h3>Biodiversity</h3>' .
+					'<p>Biodiversity assessments use transect methods to inventory plants and trees, alongside interviews with residents about local ecological knowledge and practices.</p>' .
+					'<h3>Human health and environmental interactions</h3>' .
+					'<p>Questionnaires collect information on reported pathologies, places of residence, household waste-management practices, and water consumption. In-depth interviews document residents\' daily interactions with environmental hazards and their perceptions, knowledge, and adaptive strategies. Together these approaches provide quantitative and qualitative insight into the health impacts of environmental change.</p>' .
+					'<h2>Work packages</h2>' .
+					'<p>Research is structured into four complementary work packages.</p>' .
+					'<h3>WP1 — Urban dynamics, land-use change, and environmental transformations</h3>' .
+					'<p>Analyses land-use changes, spatial expansion, land markets, and environmental transformations through remote sensing, cadastral analysis, and field surveys.</p>' .
+					'<h3>WP2 — Environmental pollution, soil functions, and ecological monitoring</h3>' .
+					'<p>Quantifies air, water, and soil quality, models pollutant dispersion, and assesses ecological functions and biodiversity in rapidly changing peri-urban environments.</p>' .
+					'<h3>WP3 — Public health, lived experience, and risk perception</h3>' .
+					'<p>Investigates environmental health risks, disease patterns, lived experiences, and community adaptive strategies through epidemiological surveys and qualitative research.</p>' .
+					'<h3>WP4 — Science-society dialogue, open data, and public policy</h3>' .
+					'<p>Facilitates co-production of knowledge, open-access tools, and policy dialogues with municipal authorities, community groups, and educational institutions.</p>' .
+					'<h2>Study sites</h2>' .
+					'<p>Kitengela represents an exceptional setting for investigating the intersection of rapid urbanization, environmental change, and human health. Research sites include Noonkopir, New Valley, Milimani, Acacia, Enkasiti, and Isinya, providing comparative gradients across industrial corridors, community boreholes, school sites, and agricultural zones.</p>',
 			),
 			'citizen-science' => array(
-				'title'   => 'Citizen Science',
-				'excerpt' => 'Knowledge produced with residents, schools, associations, artists, and public institutions.',
-				'content' => '<p>Residents, schools, associations, artists, and public institutions participate in observation, monitoring, dialogue, and the shared interpretation of urban change.</p>',
+				'title'   => 'Citizen Science & Community Participation',
+				'excerpt' => 'Co-producing environmental and spatial knowledge with residents, schools, clinics, and community associations across Kitengela.',
+				'meta'    => array(
+					'_ucp_hero_eyebrow'    => 'Participatory observation',
+					'_ucp_seo_title'       => 'Citizen Science | Urban CARE',
+					'_ucp_seo_description' => 'Explore how Urban CARE works with residents, schools, and communities across Kitengela to produce participatory scientific evidence.',
+				),
+				'content' => '<h2>Community engagement</h2>' .
+					'<p>Urban CARE actively engages residents, neighbourhood associations, and community leaders in research design and environmental observation. Through participatory mapping and community dialogues, residents document local environmental changes, infrastructure challenges, and historical transformations in their neighbourhoods.</p>' .
+					'<p>Community walk-throughs and transect walks allow researchers and local participants to jointly examine spatial dynamics, identify local environmental hazards, and share traditional ecological knowledge.</p>' .
+					'<h2>Schools and educational initiatives</h2>' .
+					'<p>Schools in Kitengela, including Noonkopir Primary School, serve as key monitoring hubs for air quality and weather conditions. Students and teachers participate in environmental science clubs, learning to interpret sensor data and observe local ecological patterns.</p>' .
+					'<p>Educational workshops empower youth as environmental ambassadors, bridging classroom science with neighbourhood stewardship and community awareness.</p>' .
+					'<h2>Co-produced knowledge and artistic expression</h2>' .
+					'<p>Scientific evidence is complemented by visual and sensory methods, including participatory photography exhibitions, video documentation, and soundscape recordings. These creative practices make complex environmental data intuitive, emotional, and accessible to diverse audiences.</p>' .
+					'<p>Collaborative storytelling allows residents to articulate their lived experiences, fears, and hopes for Kitengela\'s urban future.</p>' .
+					'<h2>Research with measurable consequence</h2>' .
+					'<p>Every research package produces actionable findings, community tools, and policy instruments.</p>' .
+					'<p>50+ community observers across Kitengela ward documenting environmental and infrastructure conditions.</p>' .
+					'<p>12 low-cost air quality sensors hosted in schools, health centres, and community locations across the urban gradient.</p>' .
+					'<p>100% open-access spatial datasets, environmental sensor records, and cartographic layers available for local planning.</p>' .
+					'<p>4 policy briefs delivered to municipal authorities and county planning departments to guide sustainable territorial governance.</p>',
+			),
+			'public-policies' => array(
+				'title'   => 'Public Policies & Territorial Governance',
+				'excerpt' => 'Connecting scientific evidence with municipal planning, environmental regulations, and land-use governance in Kajiado County.',
+				'meta'    => array(
+					'_ucp_hero_eyebrow'    => 'Evidence for action',
+					'_ucp_seo_title'       => 'Public Policies | Urban CARE',
+					'_ucp_seo_description' => 'Discover how Urban CARE translates field research and spatial observations into concrete policy instruments for municipal authorities.',
+				),
+				'content' => '<h2>Institutional framework</h2>' .
+					'<p>Urban CARE collaborates directly with the Kitengela Municipality, the County Government of Kajiado, and national regulatory bodies such as NEMA (National Environment Management Authority). The goal is to embed spatial evidence, environmental monitoring, and community inputs directly into urban development frameworks.</p>' .
+					'<p>Research findings inform spatial planning documents, infrastructure prioritization, and municipal zoning regulations to protect vulnerable ecosystems, agricultural land, and public health.</p>' .
+					'<h2>Dialogue and collaboration</h2>' .
+					'<p>Regular policy roundtables, technical workshops, and consultative forums bring together municipal planners, public health officers, environmental experts, and community representatives. These sessions translate empirical research on air quality, groundwater contamination, and land subdivision into shared problem formulations.</p>' .
+					'<p>Joint field visits allow policymakers to observe environmental challenges firsthand alongside community members and scientific researchers.</p>' .
+					'<h2>Policy briefs and recommendations</h2>' .
+					'<p>Urban CARE develops concise, rigorous policy briefs addressing critical urban management challenges in peri-urban Kenya:</p>' .
+					'<ul>' .
+					'<li>Groundwater safety and microbial protection protocols for community boreholes in dense peri-urban settlements.</li>' .
+					'<li>Dust mitigation and industrial buffer zones along major transport corridors and quarries.</li>' .
+					'<li>Preservation of permeable soils, seasonal stream corridors, and natural drainage paths to prevent catastrophic flash flooding.</li>' .
+					'<li>Participatory land-use planning guidelines balancing urban expansion with food security and pastoral livelihoods.</li>' .
+					'</ul>' .
+					'<h2>Action agenda</h2>' .
+					'<p>A multi-year roadmap for municipal and county authorities to institutionalize environmental monitoring, community-led data collection, and responsive planning in fast-growing towns across Kenya.</p>',
+			),
+			'observatory' => array(
+				'title'   => 'The Urban Health Observatory',
+				'excerpt' => 'A spatial research platform connecting study sites, field activities, environmental evidence, and changing landscapes across Kitengela.',
+				'meta'    => array(
+					'_ucp_hero_eyebrow'    => 'A spatial research platform',
+					'_ucp_seo_title'       => 'Observatory | Urban CARE',
+					'_ucp_seo_description' => 'Explore the Kitengela study area, Urban CARE research layers, and the complete From the Plot to the Particle field account.',
+				),
+				'content' => '<h2>Spatial framework</h2>' .
+					'<p>The Urban Health Observatory integrates satellite imagery, drone orthomosaics, cadastral boundaries, and on-the-ground environmental observations into an open, interactive spatial platform.</p>' .
+					'<p>By mapping the spatial distribution of schools, boreholes, industrial yards, quarries, and residential zones, the observatory reveals the spatial inequalities in exposure to environmental hazards and access to essential urban services.</p>' .
+					'<h2>From the Plot to the Particle</h2>' .
+					'<p>Our longitudinal spatial narrative connects high-resolution satellite imagery with micro-level field observations. Explore how individual plot subdivisions aggregate into transformative territorial changes, affecting water run-off, air currents, and community well-being.</p>',
+			),
+			'urban-care-here' => array(
+				'title'   => 'Urban Care Here',
+				'excerpt' => 'A multidisciplinary and participatory research initiative studying how rapid urban growth transforms land, environments, health, and everyday life, beginning in Kitengela.',
+				'meta'    => array(
+					'_ucp_hero_eyebrow'    => 'Urbanization, environment and health in Kenya',
+					'_ucp_seo_title'       => 'Urban Care Here | Urban CARE',
+					'_ucp_seo_description' => 'Discover how Urban Care studies urbanization, environmental change, and health with communities and research partners in Kitengela, Kenya.',
+				),
+				'content' => '<h2>Understanding change from the ground up</h2>' .
+					'<p>Small towns such as Kitengela are growing rapidly in population and area. Agricultural land, pasture, and natural areas are being converted into residential plots, reshaping landscapes, livelihoods, access to services, and patterns of environmental exposure.</p>' .
+					'<p>Urban Care brings environmental science, social science, spatial analysis, and public health together at the territorial scale. The project combines long-term research with the knowledge of residents, schools, clinics, NGOs, and public authorities.</p>' .
+					'<p>Study areas follow a gradient from dense central neighborhoods to rapidly subdividing rural edges, including Noonkopir, New Valley, Milimani, Acacia, Enkasiti, and Isinya. This allows researchers to compare how roads, settlement, industry, and access to services shape environmental conditions.</p>' .
+					'<h2>Project objectives</h2>' .
+					'<p>The programme connects measurement, lived experience, public dialogue, and open tools for decision-making.</p>' .
+					'<ul>' .
+					'<li>Build lasting dialogue between science, society, and public policy.</li>' .
+					'<li>Measure land-use change, access to services, air, water and soil pollution, biodiversity, and ecological functions.</li>' .
+					'<li>Understand the social dimensions of environmental change and how residents experience urbanization-related risks.</li>' .
+					'<li>Provide open data and tools for evidence-based urban planning, land governance, and public-health strategies.</li>' .
+					'<li>Develop indicators, dashboards, and new ways of sharing scientific knowledge aligned with the Sustainable Development Goals.</li>' .
+					'</ul>' .
+					'<h2>Concept of care</h2>' .
+					'<p>Urban Care approaches care in two connected ways: paying close attention to the conditions that make a place habitable, and acting to maintain those conditions over time. Clean air and water, living soils, biodiversity, wetlands, public services, and human health are part of the same urban system.</p>' .
+					'<blockquote>Habitability is not only planned. It is observed, negotiated, maintained, and shared.</blockquote>' .
+					'<h2>Science and society</h2>' .
+					'<p>Residents and neighborhood associations help shape research protocols, support field surveys, and connect researchers with local knowledge. Schools host air-quality sensors and science clubs, while clinics, NGOs, and municipal teams contribute to health research and public-policy dialogue.</p>' .
+					'<p>Photography, illustration, video, sound, maps, and public forums complement formal scientific publications. These methods make evidence accessible and create space for different accounts of urban change.</p>' .
+					'<h2>Research practice</h2>' .
+					'<h3>M1 — Land-use change</h3>' .
+					'<p>Combine remote sensing, Google Earth imagery, cadastral maps, and field observation to track settlement and land transformation over time.</p>' .
+					'<h3>M2 — Land markets and services</h3>' .
+					'<p>Use household surveys and interviews to study land transactions, residential mobility, and access to water, sanitation, energy, and waste services.</p>' .
+					'<h3>M3 — Pollution monitoring</h3>' .
+					'<p>Measure air, surface dust, water, and soil across roads, boreholes, industrial areas, quarries, dumpsites, and residential edges.</p>' .
+					'<h3>M4 — Biodiversity</h3>' .
+					'<p>Inventory plants and trees through transects and connect ecological observation with residents\' knowledge and practices.</p>' .
+					'<h3>M5 — Health and lived experience</h3>' .
+					'<p>Combine questionnaires and interviews to connect environmental hazards with reported health, risk perception, and everyday adaptation.</p>',
+			),
+			'home' => array(
+				'title'   => 'Urban CARE',
+				'excerpt' => 'Urban Care studies how rapid urban growth, land-use change, and environmental transformation shape health and everyday life in Kenya\'s small towns and peri-urban areas.',
+				'meta'    => array(
+					'_ucp_hero_eyebrow'    => 'A transdisciplinary observatory on urbanization, environment and health in Kenya',
+					'_ucp_hero_cta_label'  => 'Explore the observatory',
+					'_ucp_seo_title'       => 'Urban CARE | Urbanization, Environment & Health',
+					'_ucp_seo_description' => 'A transdisciplinary observatory on urbanization, environment and health in Kenya.',
+				),
+				'content' => '<h2>Overview</h2>' .
+					'<p>Urban Care studies how rapid urban growth, land-use change, and environmental transformation shape health and everyday life in Kenya\'s small towns and peri-urban areas.</p>' .
+					'<p>Environmental scientists, social scientists, and public-health researchers work with residents, schools, clinics, NGOs, and public authorities. Together, they connect long-term field research with photography, video, sound, open data, and practical tools for planning and health.</p>',
 			),
 		);
 
 		foreach ( $pages as $slug => $definition ) {
 			$page = get_page_by_path( $slug, OBJECT, 'ucp_page' );
 			if ( ! $page ) {
-				wp_insert_post(
+				$new_id = wp_insert_post(
 					array(
 						'post_type'    => 'ucp_page',
-						'post_status'  => 'draft',
+						'post_status'  => 'publish',
 						'post_name'    => $slug,
 						'post_title'   => $definition['title'],
 						'post_excerpt' => $definition['excerpt'],
@@ -174,17 +320,40 @@ class UrbanCareProject_Seeder {
 					),
 					true
 				);
+				if ( ! is_wp_error( $new_id ) && ! empty( $definition['meta'] ) ) {
+					foreach ( $definition['meta'] as $k => $v ) {
+						update_post_meta( $new_id, $k, $v );
+					}
+				}
 				continue;
 			}
 
-			if ( 'research' === $slug && $project && '' === trim( $page->post_content ) ) {
-				wp_update_post(
-					array(
-						'ID'           => $page->ID,
-						'post_excerpt' => $page->post_excerpt ? $page->post_excerpt : $definition['excerpt'],
-						'post_content' => $definition['content'],
-					)
-				);
+			$update_args  = array( 'ID' => $page->ID );
+			$needs_update = false;
+
+			if ( 'publish' !== $page->post_status ) {
+				$update_args['post_status'] = 'publish';
+				$needs_update = true;
+			}
+
+			if ( strlen( trim( $page->post_content ) ) < 250 ) {
+				$update_args['post_content'] = $definition['content'];
+				if ( empty( $page->post_excerpt ) ) {
+					$update_args['post_excerpt'] = $definition['excerpt'];
+				}
+				$needs_update = true;
+			}
+
+			if ( $needs_update ) {
+				wp_update_post( $update_args );
+			}
+
+			if ( ! empty( $definition['meta'] ) ) {
+				foreach ( $definition['meta'] as $k => $v ) {
+					if ( ! get_post_meta( $page->ID, $k, true ) ) {
+						update_post_meta( $page->ID, $k, $v );
+					}
+				}
 			}
 		}
 	}

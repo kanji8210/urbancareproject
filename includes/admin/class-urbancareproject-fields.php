@@ -37,6 +37,12 @@ class UrbanCareProject_Fields {
 		wp_nonce_field( self::NONCE_ACTION, self::NONCE_NAME );
 		?>
 		<div class="ucp-field-story-editor">
+			<div class="notice notice-info inline" style="margin: 0 0 20px 0; padding: 14px 18px; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0284c7; border-radius: 2px;">
+				<h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; font-family: monospace;">[ <?php esc_html_e( 'Editorial Page Structure & Publishing Guide', 'urbancareproject' ); ?> ]</h4>
+				<p style="margin: 0 0 6px 0; color: #334155; font-size: 13px;"><strong><?php esc_html_e( '1. Hero Banner:', 'urbancareproject' ); ?></strong> <?php esc_html_e( 'The page Title and Excerpt form the prominent hero heading and introduction. The Hero Eyebrow below sets the monospace uppercase category tag.', 'urbancareproject' ); ?></p>
+				<p style="margin: 0 0 6px 0; color: #334155; font-size: 13px;"><strong><?php esc_html_e( '2. Chapters & Sections:', 'urbancareproject' ); ?></strong> <?php esc_html_e( 'Every Heading 2 (<h2>) in the main editor starts a distinct chapter or section tab on the live website. Subheadings (<h3>), paragraphs, quotes, and bullet lists inside each chapter are rendered with crisp architectural typography.', 'urbancareproject' ); ?></p>
+				<p style="margin: 0; color: #334155; font-size: 13px;"><strong><?php esc_html_e( '3. Status & Revalidation:', 'urbancareproject' ); ?></strong> <?php esc_html_e( 'Always ensure the page status is Published. Saving this page immediately revalidates the Next.js frontend cache.', 'urbancareproject' ); ?></p>
+			</div>
 			<section class="ucp-field-story-section">
 				<h3><?php esc_html_e( 'Hero image', 'urbancareproject' ); ?></h3>
 				<p class="description"><?php esc_html_e( 'Choose the lead image shown behind the page title. Add meaningful alternative text in the Media Library.', 'urbancareproject' ); ?></p>

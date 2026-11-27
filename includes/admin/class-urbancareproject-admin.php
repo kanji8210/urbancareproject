@@ -26,6 +26,14 @@ class UrbanCareProject_Admin {
 
 		add_submenu_page(
 			'urbancareproject-settings',
+			__( 'Editorial Pages', 'urbancareproject' ),
+			__( 'Editorial Pages', 'urbancareproject' ),
+			'edit_posts',
+			'edit.php?post_type=ucp_page'
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
 			__( 'Project Content', 'urbancareproject' ),
 			__( 'Project Content', 'urbancareproject' ),
 			'edit_posts',
