@@ -57,6 +57,8 @@ class UrbanCareProject_Metadata {
 		return array(
 			'ucp_page'        => array(
 				'_ucp_hero_eyebrow'         => self::field( 'Hero eyebrow' ),
+				'_ucp_hero_cta_label'       => self::field( 'Hero CTA label' ),
+				'_ucp_media_notes'          => self::array_field( 'Image text notes', 'One note per image: alternative text, caption, and credit. Media files are not included in this prefill.' ),
 				'_ucp_gallery_ids'          => self::typed_id_array_field( 'Gallery', 'gallery', 'sanitize_image_id_array' ),
 				'_ucp_related_gallery_ids'  => self::typed_id_array_field( 'Reusable galleries', 'gallery_select', 'sanitize_gallery_id_array' ),
 				'_ucp_section_summaries'    => self::array_field( 'Section summaries', 'One summary per line.' ),
@@ -72,16 +74,20 @@ class UrbanCareProject_Metadata {
 				'_ucp_gallery_ids' => self::typed_id_array_field( 'Gallery images', 'gallery', 'sanitize_image_id_array' ),
 			),
 			'ucp_project'     => array(
+				'_ucp_hero_eyebrow'        => self::field( 'Hero eyebrow' ),
+				'_ucp_media_notes'         => self::array_field( 'Image text notes', 'One note per image: alternative text, caption, and credit. Media files are not included in this prefill.' ),
 				'_ucp_funding_statement'   => self::field( 'Funding statement', 'textarea' ),
 				'_ucp_objectives'          => self::array_field( 'Objectives', 'One objective per line.' ),
 				'_ucp_methodology_summary' => self::field( 'Methodology summary', 'textarea' ),
 				'_ucp_participation_summary' => self::field( 'Participation summary', 'textarea' ),
 				'_ucp_study_area_overview' => self::field( 'Study-area overview', 'textarea' ),
+				'_ucp_seo_title'           => self::field( 'SEO title' ),
 				'_ucp_seo_description'     => self::field( 'SEO description', 'textarea' ),
 			),
 			'ucp_activity'    => array(
 				'_ucp_start_date'          => self::field( 'Start date', 'date', 'string', '', 'sanitize_date' ),
 				'_ucp_end_date'            => self::field( 'End date', 'date', 'string', '', 'sanitize_date' ),
+				'_ucp_media_notes'         => self::array_field( 'Image text notes', 'One note per image: alternative text, caption, and credit. Media files are not included in this prefill.' ),
 				'_ucp_ongoing'             => self::field( 'Ongoing programme', 'checkbox', 'boolean', false, 'sanitize_boolean' ),
 				'_ucp_location'            => self::field( 'Location / field site', 'study_site_location_select' ),
 				'_ucp_activity_phases'     => self::activity_phase_array_field(),
@@ -108,6 +114,7 @@ class UrbanCareProject_Metadata {
 			'ucp_team'        => array(
 				'_ucp_role'                      => self::field( 'Project role / title' ),
 				'_ucp_institutional_affiliation' => self::field( 'Institutional affiliation' ),
+				'_ucp_media_notes'               => self::array_field( 'Image text notes', 'One note per image: alternative text, caption, and credit. Media files are not included in this prefill.' ),
 				'_ucp_selected_publications'     => self::publication_array_field(),
 				'_ucp_related_publication_ids'   => self::publication_id_array_field(),
 				'_ucp_orcid_url'                  => self::field( 'ORCID iD', 'url', 'string', '', 'sanitize_url' ),
@@ -124,6 +131,7 @@ class UrbanCareProject_Metadata {
 			),
 			'ucp_partner'     => array(
 				'_ucp_partner_type' => self::field( 'Partner type', 'select', 'string', 'institutional', 'sanitize_partner_type', '', self::partner_types() ),
+				'_ucp_media_notes' => self::array_field( 'Image text notes', 'One note per image: alternative text, caption, and credit. Media files are not included in this prefill.' ),
 				'_ucp_media_id'     => self::field( 'Logo', 'media', 'integer', 0, 'sanitize_integer' ),
 				'_ucp_project_role' => self::field( 'Role in the project', 'textarea' ),
 				'_ucp_about'        => self::field( 'About the institution', 'textarea' ),
@@ -132,6 +140,7 @@ class UrbanCareProject_Metadata {
 			'ucp_study_site'  => array(
 				'_ucp_location_name'       => self::field( 'Location', 'text', 'string', '', 'sanitize_text', '', array() ),
 				'_ucp_site_category'       => self::field( 'Site category' ),
+				'_ucp_media_notes'         => self::array_field( 'Image text notes', 'One note per image: alternative text, caption, and credit. Media files are not included in this prefill.' ),
 				'_ucp_latitude'            => self::field( 'Latitude', 'number', 'number', null, 'sanitize_latitude', 'step="any"' ),
 				'_ucp_longitude'           => self::field( 'Longitude', 'number', 'number', null, 'sanitize_longitude', 'step="any"' ),
 				'_ucp_coordinates_verified' => self::field( 'Coordinates verified', 'checkbox', 'boolean', false, 'sanitize_boolean' ),
@@ -140,6 +149,7 @@ class UrbanCareProject_Metadata {
 				'_ucp_related_activity_ids' => self::typed_id_array_field( 'Related activities', 'activity_select', 'sanitize_activity_id_array' ),
 			),
 			'ucp_field_story' => array(
+				'_ucp_media_notes'       => self::array_field( 'Image text notes', 'One note per image: alternative text, caption, and credit. Media files are not included in this prefill.' ),
 				'_ucp_gallery_ids'       => self::typed_id_array_field( 'Gallery', 'gallery', 'sanitize_image_id_array' ),
 				'_ucp_related_gallery_ids' => self::typed_id_array_field( 'Reusable galleries', 'gallery_select', 'sanitize_gallery_id_array' ),
 				'_ucp_story_lenses'      => self::story_lens_array_field(),

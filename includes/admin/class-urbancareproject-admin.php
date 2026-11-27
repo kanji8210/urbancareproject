@@ -35,6 +35,15 @@ class UrbanCareProject_Admin {
 
 		add_submenu_page(
 			'urbancareproject-settings',
+			__( 'Homepage Featured Grid', 'urbancareproject' ),
+			__( 'Featured Grid', 'urbancareproject' ),
+			'edit_posts',
+			'urbancare-featured-grid',
+			array( $this, 'display_featured_grid_page' )
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
 			__( 'Settings', 'urbancareproject' ),
 			__( 'Settings', 'urbancareproject' ),
 			'manage_options',
@@ -82,6 +91,24 @@ class UrbanCareProject_Admin {
 			'ucp_google_maps_api_key',
 			array( 'sanitize_callback' => array( $this, 'sanitize_map_api_key' ) )
 		);
+		register_setting(
+			'urbancareproject_options_group',
+			'urbancare_featured_grid_ids',
+			array( 'sanitize_callback' => array( $this, 'sanitize_featured_grid_ids' ) )
+		);
+	}
+
+	public function sanitize_featured_grid_ids( $value ) {
+		if ( empty( $value ) ) {
+			return array();
+		}
+		if ( is_string( $value ) ) {
+			$value = explode( ',', $value );
+		}
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+		return array_values( array_unique( array_filter( array_map( 'absint', $value ) ) ) );
 	}
 
 	public function sanitize_map_api_key( $value ) {
@@ -129,5 +156,9 @@ class UrbanCareProject_Admin {
 
 	public function display_stats_page() {
 		include URBANCAREPROJECT_PATH . 'includes/admin/partials/urbancareproject-stats-display.php';
+	}
+
+	public function display_featured_grid_page() {
+		include URBANCAREPROJECT_PATH . 'includes/admin/partials/urbancareproject-featured-grid-display.php';
 	}
 }

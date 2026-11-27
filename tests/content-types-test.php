@@ -33,6 +33,14 @@ if ( 'do_not_allow' !== $GLOBALS['ucp_test_post_types']['ucp_page']['capabilitie
 	throw new RuntimeException( 'Editors can create unsupported editorial page records.' );
 }
 
+if ( ! isset( $GLOBALS['ucp_test_post_types']['ucp_site_content'] ) || $GLOBALS['ucp_test_post_types']['ucp_site_content']['public'] || ! in_array( 'editor', $GLOBALS['ucp_test_post_types']['ucp_site_content']['supports'], true ) ) {
+	throw new RuntimeException( 'Site-wide editorial content is not available in a private WordPress editor.' );
+}
+
+if ( 'do_not_allow' !== $GLOBALS['ucp_test_post_types']['ucp_site_content']['capabilities']['create_posts'] ) {
+	throw new RuntimeException( 'Editors can create duplicate singleton Site Content records.' );
+}
+
 if ( ! isset( $GLOBALS['ucp_test_post_types']['ucp_gallery'] ) || ! in_array( 'editor', $GLOBALS['ucp_test_post_types']['ucp_gallery']['supports'], true ) ) {
 	throw new RuntimeException( 'Reusable galleries are not registered with editable descriptions.' );
 }

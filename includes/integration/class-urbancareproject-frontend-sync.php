@@ -43,6 +43,10 @@ class UrbanCareProject_Frontend_Sync {
 		$this->request_revalidation( 'settings', '', false );
 	}
 
+	public function featured_grid_saved() {
+		$this->request_revalidation( 'page', 'home', false );
+	}
+
 	public function test_revalidation() {
 		$this->authorize_admin_action( 'ucp_test_revalidation' );
 		$result = $this->request_revalidation( 'project', '', true );

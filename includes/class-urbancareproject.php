@@ -23,6 +23,7 @@ class UrbanCareProject {
 		require_once URBANCAREPROJECT_PATH . 'includes/content/class-urbancareproject-content-types.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/content/class-urbancareproject-metadata.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/content/class-urbancareproject-seeder.php';
+		require_once URBANCAREPROJECT_PATH . 'includes/content/class-urbancareproject-prefill.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/admin/class-urbancareproject-admin.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/admin/class-urbancareproject-fields.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/api/class-urbancareproject-serializer.php';
@@ -36,6 +37,7 @@ class UrbanCareProject {
 		$content_types = new UrbanCareProject_Content_Types();
 		$metadata      = new UrbanCareProject_Metadata();
 		$seeder        = new UrbanCareProject_Seeder();
+		$prefill       = new UrbanCareProject_Prefill();
 		$admin = new UrbanCareProject_Admin( $this->plugin_name, $this->version );
 		$fields = new UrbanCareProject_Fields();
 		$frontend_sync = new UrbanCareProject_Frontend_Sync();
@@ -44,6 +46,8 @@ class UrbanCareProject {
 		$this->loader->add_action( 'init', $metadata, 'register' );
 		$this->loader->add_action( 'admin_init', $metadata, 'maybe_migrate_activity_dates' );
 		$this->loader->add_action( 'admin_init', $seeder, 'maybe_seed' );
+		$this->loader->add_action( 'admin_init', $prefill, 'maybe_seed' );
+		$this->loader->add_action( 'admin_notices', $prefill, 'admin_notice' );
 		$this->loader->add_filter( 'wp_insert_post_empty_content', $seeder, 'prevent_additional_project', 10, 2 );
 		$this->loader->add_action( 'admin_menu', $admin, 'add_plugin_admin_menu' );
 		$this->loader->add_action( 'admin_init', $admin, 'register_settings' );
@@ -60,6 +64,8 @@ class UrbanCareProject {
 		$this->loader->add_action( 'admin_post_ucp_trigger_deploy', $frontend_sync, 'trigger_deploy' );
 		$this->loader->add_action( 'add_option_ucp_google_maps_api_key', $frontend_sync, 'map_settings_saved' );
 		$this->loader->add_action( 'update_option_ucp_google_maps_api_key', $frontend_sync, 'map_settings_saved' );
+		$this->loader->add_action( 'add_option_urbancare_featured_grid_ids', $frontend_sync, 'featured_grid_saved' );
+		$this->loader->add_action( 'update_option_urbancare_featured_grid_ids', $frontend_sync, 'featured_grid_saved' );
 	}
 
 	private function define_api_hooks() {

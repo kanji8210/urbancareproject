@@ -40,7 +40,9 @@ class UrbanCareProject_Fields {
 			<section class="ucp-field-story-section">
 				<h3><?php esc_html_e( 'Hero image', 'urbancareproject' ); ?></h3>
 				<p class="description"><?php esc_html_e( 'Choose the lead image shown behind the page title. Add meaningful alternative text in the Media Library.', 'urbancareproject' ); ?></p>
-				<?php $this->render_field( '_ucp_hero_eyebrow', $fields['_ucp_hero_eyebrow'], get_post_meta( $post->ID, '_ucp_hero_eyebrow', true ) ); ?>
+				<?php foreach ( array( '_ucp_hero_eyebrow', '_ucp_hero_cta_label' ) as $key ) : ?>
+					<?php $this->render_field( $key, $fields[ $key ], get_post_meta( $post->ID, $key, true ) ); ?>
+				<?php endforeach; ?>
 				<?php $this->render_media_field( '_ucp_page_hero_id', __( 'Hero image', 'urbancareproject' ), $hero_id, __( 'Choose hero image', 'urbancareproject' ) ); ?>
 				<?php if ( $hero_id ) : ?>
 					<p class="ucp-image-status <?php echo $hero_alt ? 'ucp-image-status--ready' : 'ucp-image-status--warning'; ?>">
@@ -52,6 +54,10 @@ class UrbanCareProject_Fields {
 				<h3><?php esc_html_e( 'Direct page gallery', 'urbancareproject' ); ?></h3>
 				<p class="description"><?php esc_html_e( 'Choose images used only on this page and arrange them in display order.', 'urbancareproject' ); ?></p>
 				<?php $this->render_field( '_ucp_gallery_ids', $fields['_ucp_gallery_ids'], get_post_meta( $post->ID, '_ucp_gallery_ids', true ) ); ?>
+			</section>
+			<section class="ucp-field-story-section">
+				<h3><?php esc_html_e( 'Image text notes', 'urbancareproject' ); ?></h3>
+				<?php $this->render_field( '_ucp_media_notes', $fields['_ucp_media_notes'], get_post_meta( $post->ID, '_ucp_media_notes', true ) ); ?>
 			</section>
 			<section class="ucp-field-story-section">
 				<h3><?php esc_html_e( 'Reusable galleries', 'urbancareproject' ); ?></h3>
@@ -117,6 +123,7 @@ class UrbanCareProject_Fields {
 			<section class="ucp-activity-section">
 				<h3><?php esc_html_e( 'Media gallery', 'urbancareproject' ); ?></h3>
 				<p class="description"><?php esc_html_e( 'Choose supporting images and reusable galleries, then arrange them in display order.', 'urbancareproject' ); ?></p>
+				<?php $this->render_field( '_ucp_media_notes', $fields['_ucp_media_notes'], get_post_meta( $post->ID, '_ucp_media_notes', true ) ); ?>
 				<?php $this->render_field( '_ucp_gallery_ids', $fields['_ucp_gallery_ids'], get_post_meta( $post->ID, '_ucp_gallery_ids', true ) ); ?>
 				<?php $this->render_field( '_ucp_related_gallery_ids', $fields['_ucp_related_gallery_ids'], get_post_meta( $post->ID, '_ucp_related_gallery_ids', true ) ); ?>
 			</section>
@@ -160,6 +167,7 @@ class UrbanCareProject_Fields {
 			<section class="ucp-field-story-section">
 				<h3><?php esc_html_e( 'Visual narrative', 'urbancareproject' ); ?></h3>
 				<p class="description"><?php esc_html_e( 'Use the Featured image panel for the lead image, then arrange supporting images and reusable galleries here.', 'urbancareproject' ); ?></p>
+				<?php $this->render_field( '_ucp_media_notes', $fields['_ucp_media_notes'], get_post_meta( $post->ID, '_ucp_media_notes', true ) ); ?>
 				<?php $this->render_field( '_ucp_gallery_ids', $fields['_ucp_gallery_ids'], get_post_meta( $post->ID, '_ucp_gallery_ids', true ) ); ?>
 				<?php $this->render_field( '_ucp_related_gallery_ids', $fields['_ucp_related_gallery_ids'], get_post_meta( $post->ID, '_ucp_related_gallery_ids', true ) ); ?>
 			</section>

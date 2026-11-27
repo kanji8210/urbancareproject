@@ -95,6 +95,15 @@ if ( 'publications' !== $team_fields['_ucp_selected_publications']['input'] || '
 	throw new RuntimeException( 'Team publication fields are not configured correctly.' );
 }
 
+$page_fields = UrbanCareProject_Metadata::fields()['ucp_page'];
+if ( 'Hero CTA label' !== $page_fields['_ucp_hero_cta_label']['label'] || 'lines' !== $page_fields['_ucp_media_notes']['input'] ) {
+	throw new RuntimeException( 'Editorial pages do not expose their hero CTA and image text note fields.' );
+}
+$project_fields = UrbanCareProject_Metadata::fields()['ucp_project'];
+if ( ! isset( $project_fields['_ucp_hero_eyebrow'], $project_fields['_ucp_seo_title'], $project_fields['_ucp_media_notes'] ) ) {
+	throw new RuntimeException( 'The Project editor does not expose its hero, SEO, and image text note fields.' );
+}
+
 $activity_fields = UrbanCareProject_Metadata::fields()['ucp_activity'];
 if ( 'study_site_location_select' !== $activity_fields['_ucp_location']['input'] ) {
 	throw new RuntimeException( 'Activity location is not configured as a Study Site location selector.' );

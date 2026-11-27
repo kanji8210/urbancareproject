@@ -71,6 +71,26 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 				'permission_callback' => '__return_true',
 			)
 		);
+
+		register_rest_route(
+			'urbancare/v1',
+			'/featured-grid',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_featured_grid' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/featured-grid',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_featured_grid' ),
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 
 	public function get_collection( $request ) {
@@ -213,5 +233,142 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 		if ( $request->get_param( 'after' ) || $request->get_param( 'before' ) ) {
 			$args['date_query'][] = array( 'after' => $request->get_param( 'after' ), 'before' => $request->get_param( 'before' ), 'inclusive' => true );
 		}
+	}
+
+	public function get_featured_grid( $request ) {
+		$post_ids = get_option( 'urbancare_featured_grid_ids', array() );
+		if ( ! is_array( $post_ids ) ) {
+			$post_ids = array();
+		}
+		$post_ids = array_values( array_filter( array_map( 'absint', $post_ids ) ) );
+
+		$args = array(
+			'post_type'      => array( 'ucp_field_story', 'ucp_activity', 'ucp_page', 'ucp_publication', 'ucp_study_site', 'ucp_partner', 'post' ),
+			'post_status'    => 'publish',
+			'posts_per_page' => ! empty( $post_ids ) ? count( $post_ids ) : 6,
+		);
+
+		if ( ! empty( $post_ids ) ) {
+			$args['post__in'] = $post_ids;
+			$args['orderby']  = 'post__in';
+		} else {
+			$args['orderby'] = 'date';
+			$args['order']   = 'DESC';
+		}
+
+		$query = new WP_Query( $args );
+		$items = array();
+
+		if ( $query->have_posts() ) {
+			foreach ( $query->posts as $post ) {
+				$items[] = $this->serialize_featured_item( $post );
+			}
+		}
+
+		return rest_ensure_response( $items );
+	}
+
+	private function serialize_featured_item( $post ) {
+		$section_label = $this->resolve_section_label( $post );
+		$route_path    = $this->resolve_route_path( $post );
+		$excerpt       = $this->resolve_unabridged_excerpt( $post );
+		$image         = $this->resolve_featured_image( $post );
+
+		return array(
+			'id'             => (int) $post->ID,
+			'title'          => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
+			'slug'           => $post->post_name,
+			'post_type'      => $post->post_type,
+			'section_label'  => $section_label,
+			'route_path'     => $route_path,
+			'excerpt'        => $excerpt,
+			'featured_image' => $image,
+			'date'           => get_the_date( 'c', $post ),
+		);
+	}
+
+	private function resolve_section_label( $post ) {
+		if ( 'ucp_page' === $post->post_type ) {
+			switch ( $post->post_name ) {
+				case 'public-policies':
+					return 'Public Policies';
+				case 'citizen-science':
+					return 'Citizen Science';
+				case 'observatory':
+					return 'Observatory';
+				case 'research':
+				default:
+					return 'Research';
+			}
+		}
+
+		$labels = array(
+			'ucp_field_story' => 'Field Story',
+			'ucp_activity'    => 'Activity',
+			'ucp_publication' => 'Publication',
+			'ucp_study_site'  => 'Study Site',
+			'ucp_team'        => 'Team',
+			'ucp_partner'     => 'Partner',
+			'post'            => 'Article',
+		);
+
+		return isset( $labels[ $post->post_type ] ) ? $labels[ $post->post_type ] : 'Research';
+	}
+
+	private function resolve_route_path( $post ) {
+		if ( 'ucp_page' === $post->post_type ) {
+			return '/' . ltrim( $post->post_name, '/' );
+		}
+
+		$paths = array(
+			'ucp_field_story' => '/field-stories/' . $post->post_name,
+			'ucp_activity'    => '/activities/' . $post->post_name,
+			'ucp_publication' => '/research',
+			'ucp_study_site'  => '/map',
+			'ucp_team'        => '/team-partners',
+			'ucp_partner'     => '/partners/' . $post->post_name,
+			'post'            => '/field-stories/' . $post->post_name,
+		);
+
+		return isset( $paths[ $post->post_type ] ) ? $paths[ $post->post_type ] : '/' . $post->post_name;
+	}
+
+	private function resolve_unabridged_excerpt( $post ) {
+		if ( ! empty( $post->post_excerpt ) ) {
+			return html_entity_decode( trim( $post->post_excerpt ), ENT_QUOTES, 'UTF-8' );
+		}
+		$content = strip_tags( $post->post_content );
+		$content = preg_replace( '/\s+/', ' ', $content );
+		return html_entity_decode( trim( $content ), ENT_QUOTES, 'UTF-8' );
+	}
+
+	private function resolve_featured_image( $post ) {
+		$thumb_id = get_post_thumbnail_id( $post->ID );
+		if ( $thumb_id ) {
+			$url = wp_get_attachment_image_url( $thumb_id, 'full' );
+			$alt = get_post_meta( $thumb_id, '_wp_attachment_image_alt', true );
+			if ( $url ) {
+				return array(
+					'url' => $url,
+					'alt' => $alt ? $alt : get_the_title( $post ),
+				);
+			}
+		}
+
+		$media_id = get_post_meta( $post->ID, '_ucp_media_id', true );
+		if ( $media_id ) {
+			$url = wp_get_attachment_image_url( $media_id, 'full' );
+			if ( $url ) {
+				return array(
+					'url' => $url,
+					'alt' => get_the_title( $post ),
+				);
+			}
+		}
+
+		return array(
+			'url' => '/images/urbancare/home/field-stories-gateway.webp',
+			'alt' => get_the_title( $post ),
+		);
 	}
 }

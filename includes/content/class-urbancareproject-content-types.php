@@ -31,6 +31,13 @@ class UrbanCareProject_Content_Types {
 				'supports' => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ),
 				'archive'  => false,
 			),
+			'ucp_site_content' => array(
+				'singular' => __( 'Site Content', 'urbancareproject' ),
+				'plural'   => __( 'Site Content', 'urbancareproject' ),
+				'supports' => array( 'title', 'editor', 'excerpt', 'revisions' ),
+				'archive'  => false,
+				'public'   => false,
+			),
 			'ucp_activity'    => array(
 				'singular' => __( 'Activity', 'urbancareproject' ),
 				'plural'   => __( 'Activities', 'urbancareproject' ),
@@ -70,7 +77,7 @@ class UrbanCareProject_Content_Types {
 		);
 
 		foreach ( $post_types as $post_type => $definition ) {
-			$is_fixed_content = in_array( $post_type, array( 'ucp_page', 'ucp_project' ), true );
+			$is_fixed_content = in_array( $post_type, array( 'ucp_page', 'ucp_project', 'ucp_site_content' ), true );
 			$is_public        = ! isset( $definition['public'] ) || $definition['public'];
 			register_post_type(
 				$post_type,
