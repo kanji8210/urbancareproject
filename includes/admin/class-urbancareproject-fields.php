@@ -161,11 +161,17 @@ class UrbanCareProject_Fields {
 		wp_nonce_field( self::NONCE_ACTION, self::NONCE_NAME );
 		?>
 		<div class="ucp-field-story-editor">
+			<div class="notice notice-info inline" style="margin: 0 0 20px 0; padding: 12px 16px; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0284c7; border-radius: 2px;">
+				<h4 style="margin: 0 0 6px 0; font-size: 13px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; font-family: monospace;">[ <?php esc_html_e( 'Homepage Featured Grid Metadata', 'urbancareproject' ); ?> ]</h4>
+				<p style="margin: 0; font-size: 13px; color: #334155;">
+					<?php esc_html_e( 'When featured on the homepage, this story displays its Location (below) and primary Research Theme (assigned on the right sidebar) directly underneath the photo.', 'urbancareproject' ); ?>
+				</p>
+			</div>
 			<section class="ucp-field-story-section">
-				<h3><?php esc_html_e( 'Story framing', 'urbancareproject' ); ?></h3>
-				<p class="description"><?php esc_html_e( 'Set the public credit, closing line, homepage priority, and directory order.', 'urbancareproject' ); ?></p>
+				<h3><?php esc_html_e( 'Story framing & location', 'urbancareproject' ); ?></h3>
+				<p class="description"><?php esc_html_e( 'Set the location (e.g. Noonkopir, Kitengela), public credit, closing line, homepage priority, and directory order.', 'urbancareproject' ); ?></p>
 				<div class="ucp-field-story-grid">
-					<?php foreach ( array( '_ucp_creator_credit', '_ucp_closing_statement', '_ucp_featured', '_ucp_display_order' ) as $key ) : ?>
+					<?php foreach ( array( '_ucp_location', '_ucp_creator_credit', '_ucp_closing_statement', '_ucp_featured', '_ucp_display_order' ) as $key ) : ?>
 						<?php $this->render_field( $key, $fields[ $key ], get_post_meta( $post->ID, $key, true ) ); ?>
 					<?php endforeach; ?>
 				</div>

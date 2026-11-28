@@ -153,6 +153,7 @@ class UrbanCareProject_Metadata {
 				'_ucp_gallery_ids'       => self::typed_id_array_field( 'Gallery', 'gallery', 'sanitize_image_id_array' ),
 				'_ucp_related_gallery_ids' => self::typed_id_array_field( 'Reusable galleries', 'gallery_select', 'sanitize_gallery_id_array' ),
 				'_ucp_story_lenses'      => self::story_lens_array_field(),
+				'_ucp_location'          => self::field( 'Location / field site', 'text', 'string', 'Kitengela, Kenya', 'sanitize_text' ),
 				'_ucp_creator_credit'    => self::field( 'Photographer / creator credit' ),
 				'_ucp_closing_statement' => self::field( 'Closing statement', 'textarea' ),
 				'_ucp_related_site_ids'  => self::typed_id_array_field( 'Study sites', 'study_site_select', 'sanitize_study_site_id_array' ),

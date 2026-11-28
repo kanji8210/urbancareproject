@@ -273,6 +273,8 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 		$route_path    = $this->resolve_route_path( $post );
 		$excerpt       = $this->resolve_unabridged_excerpt( $post );
 		$image         = $this->resolve_featured_image( $post );
+		$location      = $this->resolve_location( $post );
+		$focus         = $this->resolve_focus( $post );
 
 		return array(
 			'id'             => (int) $post->ID,
@@ -281,10 +283,77 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 			'post_type'      => $post->post_type,
 			'section_label'  => $section_label,
 			'route_path'     => $route_path,
+			'location'       => $location,
+			'focus'          => $focus,
 			'excerpt'        => $excerpt,
 			'featured_image' => $image,
 			'date'           => get_the_date( 'c', $post ),
 		);
+	}
+
+	private function resolve_location( $post ) {
+		$location = get_post_meta( $post->ID, '_ucp_location', true );
+		if ( ! empty( $location ) && is_string( $location ) ) {
+			return trim( $location );
+		}
+
+		if ( 'ucp_study_site' === $post->post_type ) {
+			return get_the_title( $post );
+		}
+
+		$site_ids = get_post_meta( $post->ID, '_ucp_related_site_ids', true );
+		if ( ! empty( $site_ids ) && is_array( $site_ids ) ) {
+			$first_site = get_post( absint( $site_ids[0] ) );
+			if ( $first_site && ! empty( $first_site->post_title ) ) {
+				return trim( $first_site->post_title );
+			}
+		}
+
+		return 'Kitengela, Kenya';
+	}
+
+	private function resolve_focus( $post ) {
+		$themes = wp_get_object_terms( $post->ID, 'ucp_theme', array( 'fields' => 'names' ) );
+		if ( ! is_wp_error( $themes ) && ! empty( $themes ) && is_array( $themes ) ) {
+			return trim( $themes[0] );
+		}
+
+		$methods = wp_get_object_terms( $post->ID, 'ucp_method', array( 'fields' => 'names' ) );
+		if ( ! is_wp_error( $methods ) && ! empty( $methods ) && is_array( $methods ) ) {
+			return trim( $methods[0] );
+		}
+
+		$cats = wp_get_object_terms( $post->ID, 'category', array( 'fields' => 'names' ) );
+		if ( ! is_wp_error( $cats ) && ! empty( $cats ) && is_array( $cats ) && 'Uncategorized' !== $cats[0] ) {
+			return trim( $cats[0] );
+		}
+
+		switch ( $post->post_type ) {
+			case 'ucp_field_story':
+				return 'Field Research & Spatial Analysis';
+			case 'ucp_activity':
+				return 'Community Fieldwork';
+			case 'ucp_publication':
+				return 'Scientific Evidence';
+			case 'ucp_study_site':
+				return 'Observatory Site';
+			case 'ucp_page':
+				switch ( $post->post_name ) {
+					case 'public-policies':
+						return 'Territorial Governance';
+					case 'citizen-science':
+						return 'Participatory Science';
+					case 'observatory':
+						return 'Spatial Cartography';
+					case 'urban-care-here':
+						return 'Territorial Observatory';
+					case 'research':
+					default:
+						return 'Urban Dynamics & Systems';
+				}
+			default:
+				return 'Urban CARE Research';
+		}
 	}
 
 	private function resolve_section_label( $post ) {

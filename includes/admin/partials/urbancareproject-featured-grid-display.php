@@ -137,9 +137,30 @@ function ucp_get_type_badge( $post_type ) {
 						</li>
 					<?php else : ?>
 						<?php foreach ( $selected_posts as $index => $item ) :
-							$thumb_id = get_post_thumbnail_id( $item->ID );
+							$thumb_id  = get_post_thumbnail_id( $item->ID );
 							$thumb_url = $thumb_id ? wp_get_attachment_image_url( $thumb_id, 'thumbnail' ) : '';
 							$badge     = ucp_get_type_badge( $item->post_type );
+							$edit_url  = get_edit_post_link( $item->ID );
+
+							$loc_meta  = get_post_meta( $item->ID, '_ucp_location', true );
+							if ( empty( $loc_meta ) && 'ucp_study_site' === $item->post_type ) {
+								$loc_meta = get_the_title( $item );
+							}
+							if ( empty( $loc_meta ) ) {
+								$site_ids = get_post_meta( $item->ID, '_ucp_related_site_ids', true );
+								if ( ! empty( $site_ids ) && is_array( $site_ids ) ) {
+									$first_site = get_post( absint( $site_ids[0] ) );
+									if ( $first_site && ! empty( $first_site->post_title ) ) {
+										$loc_meta = $first_site->post_title;
+									}
+								}
+							}
+							if ( empty( $loc_meta ) ) {
+								$loc_meta = 'Kitengela, Kenya';
+							}
+
+							$themes_terms = wp_get_object_terms( $item->ID, 'ucp_theme', array( 'fields' => 'names' ) );
+							$focus_meta   = ( ! is_wp_error( $themes_terms ) && ! empty( $themes_terms ) ) ? $themes_terms[0] : '';
 						?>
 							<li class="ucp-item" data-id="<?php echo esc_attr( $item->ID ); ?>">
 								<span class="ucp-order-num"><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span>
@@ -148,11 +169,22 @@ function ucp_get_type_badge( $post_type ) {
 								<?php else : ?>
 									<div class="ucp-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#94a3b8;">NO IMG</div>
 								<?php endif; ?>
-								<div>
+								<div class="ucp-item-content">
 									<div class="ucp-title"><?php echo esc_html( get_the_title( $item ) ); ?></div>
-									<span class="ucp-badge" style="background-color: <?php echo esc_attr( $badge['color'] ); ?>;"><?php echo esc_html( $badge['label'] ); ?></span>
+									<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px;">
+										<span class="ucp-badge" style="background-color: <?php echo esc_attr( $badge['color'] ); ?>;"><?php echo esc_html( $badge['label'] ); ?></span>
+										<span style="font-size: 11px; color: #475569; font-family: monospace;">📍 <?php echo esc_html( $loc_meta ); ?></span>
+										<?php if ( $focus_meta ) : ?>
+											<span style="font-size: 11px; color: #64748b; font-family: monospace;">&bull; 🎯 <?php echo esc_html( $focus_meta ); ?></span>
+										<?php endif; ?>
+									</div>
 								</div>
-								<div class="ucp-actions">
+								<div class="ucp-actions" style="display: flex; align-items: center; gap: 4px;">
+									<?php if ( $edit_url ) : ?>
+										<a href="<?php echo esc_url( $edit_url ); ?>" target="_blank" class="button button-small ucp-edit-link" style="font-size: 11px; height: 26px; line-height: 24px; padding: 0 8px;" title="<?php esc_attr_e( 'Edit this content in a new tab', 'urbancareproject' ); ?>">
+											✏️ <?php esc_html_e( 'Edit Content ↗', 'urbancareproject' ); ?>
+										</a>
+									<?php endif; ?>
 									<input type="hidden" name="featured_post_ids[]" value="<?php echo esc_attr( $item->ID ); ?>" />
 									<button type="button" class="ucp-btn-icon ucp-move-up" title="<?php esc_attr_e( 'Move Up', 'urbancareproject' ); ?>">▲</button>
 									<button type="button" class="ucp-btn-icon ucp-move-down" title="<?php esc_attr_e( 'Move Down', 'urbancareproject' ); ?>">▼</button>
@@ -186,6 +218,27 @@ function ucp_get_type_badge( $post_type ) {
 							$thumb_id    = get_post_thumbnail_id( $item->ID );
 							$thumb_url   = $thumb_id ? wp_get_attachment_image_url( $thumb_id, 'thumbnail' ) : '';
 							$badge       = ucp_get_type_badge( $item->post_type );
+							$edit_url    = get_edit_post_link( $item->ID );
+
+							$loc_meta  = get_post_meta( $item->ID, '_ucp_location', true );
+							if ( empty( $loc_meta ) && 'ucp_study_site' === $item->post_type ) {
+								$loc_meta = get_the_title( $item );
+							}
+							if ( empty( $loc_meta ) ) {
+								$site_ids = get_post_meta( $item->ID, '_ucp_related_site_ids', true );
+								if ( ! empty( $site_ids ) && is_array( $site_ids ) ) {
+									$first_site = get_post( absint( $site_ids[0] ) );
+									if ( $first_site && ! empty( $first_site->post_title ) ) {
+										$loc_meta = $first_site->post_title;
+									}
+								}
+							}
+							if ( empty( $loc_meta ) ) {
+								$loc_meta = 'Kitengela, Kenya';
+							}
+
+							$themes_terms = wp_get_object_terms( $item->ID, 'ucp_theme', array( 'fields' => 'names' ) );
+							$focus_meta   = ( ! is_wp_error( $themes_terms ) && ! empty( $themes_terms ) ) ? $themes_terms[0] : '';
 						?>
 							<li class="ucp-item ucp-avail-item" data-id="<?php echo esc_attr( $item->ID ); ?>" data-title="<?php echo esc_attr( strtolower( get_the_title( $item ) ) ); ?>" data-type="<?php echo esc_attr( strtolower( $badge['label'] ) ); ?>">
 								<span style="color:#94a3b8;font-size:11px;">#<?php echo esc_html( $item->ID ); ?></span>
@@ -194,11 +247,22 @@ function ucp_get_type_badge( $post_type ) {
 								<?php else : ?>
 									<div class="ucp-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#94a3b8;">NO IMG</div>
 								<?php endif; ?>
-								<div>
+								<div class="ucp-item-content">
 									<div class="ucp-title"><?php echo esc_html( get_the_title( $item ) ); ?></div>
-									<span class="ucp-badge" style="background-color: <?php echo esc_attr( $badge['color'] ); ?>;"><?php echo esc_html( $badge['label'] ); ?></span>
+									<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px;">
+										<span class="ucp-badge" style="background-color: <?php echo esc_attr( $badge['color'] ); ?>;"><?php echo esc_html( $badge['label'] ); ?></span>
+										<span style="font-size: 11px; color: #475569; font-family: monospace;">📍 <?php echo esc_html( $loc_meta ); ?></span>
+										<?php if ( $focus_meta ) : ?>
+											<span style="font-size: 11px; color: #64748b; font-family: monospace;">&bull; 🎯 <?php echo esc_html( $focus_meta ); ?></span>
+										<?php endif; ?>
+									</div>
 								</div>
-								<div>
+								<div style="display: flex; align-items: center; gap: 6px;">
+									<?php if ( $edit_url ) : ?>
+										<a href="<?php echo esc_url( $edit_url ); ?>" target="_blank" class="button button-small ucp-edit-link" style="font-size: 11px; height: 26px; line-height: 24px; padding: 0 8px;" title="<?php esc_attr_e( 'Edit this content in a new tab', 'urbancareproject' ); ?>">
+											✏️ <?php esc_html_e( 'Edit', 'urbancareproject' ); ?>
+										</a>
+									<?php endif; ?>
 									<button type="button" class="button button-small ucp-add-btn" <?php echo $is_selected ? 'disabled' : ''; ?>>
 										<?php echo $is_selected ? esc_html__( 'Added', 'urbancareproject' ) : esc_html__( '+ Add to Grid', 'urbancareproject' ); ?>
 									</button>
@@ -297,8 +361,8 @@ function ucp_get_type_badge( $post_type ) {
 
 		var id = row.getAttribute('data-id');
 		var thumb = row.querySelector('.ucp-thumb').cloneNode(true);
-		var titleText = row.querySelector('.ucp-title').textContent;
-		var badge = row.querySelector('.ucp-badge').cloneNode(true);
+		var contentCol = row.querySelector('.ucp-item-content').cloneNode(true);
+		var editLink = row.querySelector('.ucp-edit-link');
 
 		var newItem = document.createElement('li');
 		newItem.className = 'ucp-item';
@@ -308,23 +372,26 @@ function ucp_get_type_badge( $post_type ) {
 		orderSpan.className = 'ucp-order-num';
 		orderSpan.textContent = '00';
 
-		var titleDiv = document.createElement('div');
-		var titleInner = document.createElement('div');
-		titleInner.className = 'ucp-title';
-		titleInner.textContent = titleText;
-		titleDiv.appendChild(titleInner);
-		titleDiv.appendChild(badge);
-
 		var actionsDiv = document.createElement('div');
 		actionsDiv.className = 'ucp-actions';
-		actionsDiv.innerHTML = '<input type="hidden" name="featured_post_ids[]" value="' + id + '" />' +
+		actionsDiv.style.display = 'flex';
+		actionsDiv.style.alignItems = 'center';
+		actionsDiv.style.gap = '4px';
+
+		var editHtml = '';
+		if (editLink) {
+			editHtml = '<a href="' + editLink.href + '" target="_blank" class="button button-small ucp-edit-link" style="font-size: 11px; height: 26px; line-height: 24px; padding: 0 8px;" title="Edit this content in a new tab">✏️ Edit Content ↗</a>';
+		}
+
+		actionsDiv.innerHTML = editHtml +
+			'<input type="hidden" name="featured_post_ids[]" value="' + id + '" />' +
 			'<button type="button" class="ucp-btn-icon ucp-move-up" title="Move Up">▲</button>' +
 			'<button type="button" class="ucp-btn-icon ucp-move-down" title="Move Down">▼</button>' +
 			'<button type="button" class="ucp-btn-icon ucp-btn-remove" title="Remove from Grid">✕</button>';
 
 		newItem.appendChild(orderSpan);
 		newItem.appendChild(thumb);
-		newItem.appendChild(titleDiv);
+		newItem.appendChild(contentCol);
 		newItem.appendChild(actionsDiv);
 
 		var emptyPlaceholder = document.getElementById('ucp-empty-placeholder');
@@ -334,6 +401,23 @@ function ucp_get_type_badge( $post_type ) {
 		updateIndexes();
 		syncAvailableButtons();
 	});
+
+	if (searchInput) {
+		searchInput.addEventListener('input', function() {
+			var query = searchInput.value.toLowerCase().trim();
+			availableList.querySelectorAll('.ucp-avail-item').forEach(function(row) {
+				var title = row.getAttribute('data-title') || '';
+				var type = row.getAttribute('data-type') || '';
+				if (!query || title.indexOf(query) !== -1 || type.indexOf(query) !== -1) {
+					row.style.display = 'grid';
+				} else {
+					row.style.display = 'none';
+				}
+			});
+		});
+	}
+})();
+</script>
 
 	if (searchInput) {
 		searchInput.addEventListener('input', function() {
