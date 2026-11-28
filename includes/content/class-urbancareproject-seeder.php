@@ -295,14 +295,13 @@ class UrbanCareProject_Seeder {
 				'title'   => 'Urban CARE',
 				'excerpt' => 'Urban Care studies how rapid urban growth, land-use change, and environmental transformation shape health and everyday life in Kenya\'s small towns and peri-urban areas.',
 				'meta'    => array(
-					'_ucp_hero_eyebrow'    => 'A transdisciplinary observatory on urbanization, environment and health in Kenya',
+					'_ucp_hero_eyebrow'    => 'A transdisciplinary observatory · Kitengela, Kenya',
 					'_ucp_hero_cta_label'  => 'Explore the observatory',
 					'_ucp_seo_title'       => 'Urban CARE | Urbanization, Environment & Health',
 					'_ucp_seo_description' => 'A transdisciplinary observatory on urbanization, environment and health in Kenya.',
 				),
-				'content' => '<h2>Overview</h2>' .
-					'<p>Urban Care studies how rapid urban growth, land-use change, and environmental transformation shape health and everyday life in Kenya\'s small towns and peri-urban areas.</p>' .
-					'<p>Environmental scientists, social scientists, and public-health researchers work with residents, schools, clinics, NGOs, and public authorities. Together, they connect long-term field research with photography, video, sound, open data, and practical tools for planning and health.</p>',
+				'content' => '<h2>The fastest urban growth is happening where we know the least.</h2>' .
+					'<p>From the peripheries of rapidly urbanising territories in Kenya, Urban CARE works alongside residents to explore changing land uses and land markets, pollution, and biodiversity, documenting how these transformations are reshaping the urban environment and everyday life.</p>',
 			),
 		);
 
