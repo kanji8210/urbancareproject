@@ -26,6 +26,7 @@ class UrbanCareProject {
 		require_once URBANCAREPROJECT_PATH . 'includes/content/class-urbancareproject-prefill.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/admin/class-urbancareproject-admin.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/admin/class-urbancareproject-fields.php';
+		require_once URBANCAREPROJECT_PATH . 'includes/admin/class-urbancareproject-post-studio.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/api/class-urbancareproject-serializer.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/api/class-urbancareproject-rest-api.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/integration/class-urbancareproject-frontend-sync.php';
@@ -40,6 +41,7 @@ class UrbanCareProject {
 		$prefill       = new UrbanCareProject_Prefill();
 		$admin = new UrbanCareProject_Admin( $this->plugin_name, $this->version );
 		$fields = new UrbanCareProject_Fields();
+		$post_studio = new UrbanCareProject_Post_Studio();
 		$frontend_sync = new UrbanCareProject_Frontend_Sync();
 
 		$this->loader->add_action( 'init', $content_types, 'register' );
@@ -50,6 +52,10 @@ class UrbanCareProject {
 		$this->loader->add_action( 'admin_notices', $prefill, 'admin_notice' );
 		$this->loader->add_filter( 'wp_insert_post_empty_content', $seeder, 'prevent_additional_project', 10, 2 );
 		$this->loader->add_action( 'admin_menu', $admin, 'add_plugin_admin_menu' );
+		$this->loader->add_action( 'admin_menu', $post_studio, 'add_admin_menu', 20 );
+		$this->loader->add_action( 'admin_enqueue_scripts', $post_studio, 'enqueue_assets' );
+		$this->loader->add_action( 'admin_post_ucp_save_unified_post', $post_studio, 'handle_save' );
+		$this->loader->add_filter( 'post_row_actions', $post_studio, 'add_row_actions', 10, 2 );
 		$this->loader->add_action( 'admin_init', $admin, 'register_settings' );
 		$this->loader->add_action( 'add_meta_boxes', $fields, 'add_meta_boxes' );
 		$this->loader->add_action( 'save_post', $fields, 'save', 10, 2 );

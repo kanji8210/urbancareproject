@@ -47,7 +47,7 @@ class UrbanCareProject_Serializer {
 			if ( in_array( $key, array( '_ucp_show_email', '_ucp_coordinates_verified' ), true ) ) {
 				continue;
 			}
-			if ( in_array( $key, array( '_ucp_latitude', '_ucp_longitude' ), true ) && ! get_post_meta( $post->ID, '_ucp_coordinates_verified', true ) ) {
+			if ( 'ucp_study_site' === $post->post_type && in_array( $key, array( '_ucp_latitude', '_ucp_longitude' ), true ) && ! get_post_meta( $post->ID, '_ucp_coordinates_verified', true ) ) {
 				continue;
 			}
 
@@ -63,6 +63,10 @@ class UrbanCareProject_Serializer {
 			}
 			if ( '_ucp_pdf_attachment_id' === $key ) {
 				$data['pdfAttachment'] = $this->serialize_attachment( $value );
+				continue;
+			}
+			if ( '_ucp_audio_attachment_id' === $key ) {
+				$data['audioAttachment'] = $this->serialize_attachment( $value );
 				continue;
 			}
 			if ( '_ucp_media_id' === $key ) {
@@ -146,13 +150,15 @@ class UrbanCareProject_Serializer {
 		}
 		$metadata = wp_get_attachment_metadata( $attachment_id );
 		return array(
-			'id'     => $attachment_id,
-			'url'    => $url,
-			'alt'    => get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
-			'caption' => wp_get_attachment_caption( $attachment_id ),
-			'credit'  => get_post_meta( $attachment_id, '_ucp_image_credit', true ),
-			'width'  => isset( $metadata['width'] ) ? (int) $metadata['width'] : null,
-			'height' => isset( $metadata['height'] ) ? (int) $metadata['height'] : null,
+			'id'       => $attachment_id,
+			'url'      => $url,
+			'alt'      => get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
+			'caption'  => wp_get_attachment_caption( $attachment_id ),
+			'credit'   => get_post_meta( $attachment_id, '_ucp_image_credit', true ),
+			'mimeType' => get_post_mime_type( $attachment_id ) ?: null,
+			'filename' => wp_basename( $url ),
+			'width'    => isset( $metadata['width'] ) ? (int) $metadata['width'] : null,
+			'height'   => isset( $metadata['height'] ) ? (int) $metadata['height'] : null,
 		);
 	}
 }

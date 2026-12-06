@@ -91,6 +91,32 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 				'permission_callback' => '__return_true',
 			)
 		);
+
+		$citizen_science_args                  = $this->collection_args();
+		$citizen_science_args['post_type']     = array( 'default' => 'ucp_activity' );
+		$citizen_science_args['activity_type'] = array( 'default' => 'citizen-science', 'sanitize_callback' => 'sanitize_title' );
+
+		register_rest_route(
+			$this->namespace,
+			'/citizen-science',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_collection' ),
+				'permission_callback' => '__return_true',
+				'args'                => $citizen_science_args,
+			)
+		);
+
+		register_rest_route(
+			'urbancare/v1',
+			'/citizen-science',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_collection' ),
+				'permission_callback' => '__return_true',
+				'args'                => $citizen_science_args,
+			)
+		);
 	}
 
 	public function get_collection( $request ) {
@@ -332,6 +358,14 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 			case 'ucp_field_story':
 				return 'Field Research & Spatial Analysis';
 			case 'ucp_activity':
+				if ( has_term( 'citizen-science', 'ucp_activity_type', $post ) ) {
+					$cs_cat = get_post_meta( $post->ID, '_ucp_citizen_science_category', true );
+					$cs_map = UrbanCareProject_Metadata::citizen_science_categories();
+					if ( $cs_cat && isset( $cs_map[ $cs_cat ] ) ) {
+						return $cs_map[ $cs_cat ];
+					}
+					return 'Citizens and Science';
+				}
 				return 'Community Fieldwork';
 			case 'ucp_publication':
 				return 'Scientific Evidence';
@@ -369,6 +403,10 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 				default:
 					return 'Research';
 			}
+		}
+
+		if ( 'ucp_activity' === $post->post_type && has_term( 'citizen-science', 'ucp_activity_type', $post ) ) {
+			return 'Citizens & Science';
 		}
 
 		$labels = array(

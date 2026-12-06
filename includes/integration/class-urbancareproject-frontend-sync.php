@@ -47,6 +47,46 @@ class UrbanCareProject_Frontend_Sync {
 		$this->request_revalidation( 'page', 'home', false );
 	}
 
+	/**
+	 * Revalidate all routes impacted by creating, updating, or reclassifying a post
+	 * via the Unified Post Studio.
+	 *
+	 * @param string $old_post_type       Previous WP post type (or empty on create).
+	 * @param string $new_post_type       New WP post type.
+	 * @param string $slug                Post slug.
+	 * @param bool   $involves_cs         Whether old or new state is Citizens & Science.
+	 * @param bool   $featured_affected   Whether the post is in or changed on Featured Grid.
+	 */
+	public function revalidate_unified_post( $old_post_type, $new_post_type, $slug, $involves_cs = false, $featured_affected = false ) {
+		$targets = array();
+
+		if ( $old_post_type && in_array( $old_post_type, self::POST_TYPES, true ) && $old_post_type !== $new_post_type ) {
+			$targets[] = array( substr( $old_post_type, 4 ), $slug );
+		}
+
+		if ( $new_post_type && in_array( $new_post_type, self::POST_TYPES, true ) ) {
+			$targets[] = array( substr( $new_post_type, 4 ), $slug );
+		}
+
+		if ( $involves_cs ) {
+			$targets[] = array( 'page', 'citizen-science' );
+		}
+
+		if ( $featured_affected ) {
+			$targets[] = array( 'page', 'home' );
+		}
+
+		$seen = array();
+		foreach ( $targets as $target ) {
+			$key = $target[0] . '|' . $target[1];
+			if ( isset( $seen[ $key ] ) ) {
+				continue;
+			}
+			$seen[ $key ] = true;
+			$this->request_revalidation( $target[0], $target[1], false );
+		}
+	}
+
 	public function test_revalidation() {
 		$this->authorize_admin_action( 'ucp_test_revalidation' );
 		$result = $this->request_revalidation( 'project', '', true );

@@ -74,6 +74,7 @@ class UrbanCareProject_Seeder {
 				'community-meeting'  => 'Community meeting',
 				'training'           => 'Training',
 				'public-engagement'  => 'Public engagement',
+				'citizen-science'    => 'Citizens and Science',
 			),
 		);
 

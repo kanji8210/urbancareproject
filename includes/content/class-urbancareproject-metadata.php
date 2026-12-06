@@ -98,11 +98,15 @@ class UrbanCareProject_Metadata {
 				'_ucp_related_site_ids'    => self::typed_id_array_field( 'Study sites', 'study_site_select', 'sanitize_study_site_id_array' ),
 				'_ucp_display_order'       => self::field( 'Display order', 'number', 'integer', 0, 'sanitize_integer', 'min="0"' ),
 				'_ucp_featured'            => self::field( 'Featured activity', 'checkbox', 'boolean', false, 'sanitize_boolean' ),
+				'_ucp_citizen_science_category' => self::field( 'Citizens & Science category', 'select', 'string', '', 'sanitize_citizen_science_category', '', self::citizen_science_categories() ),
+				'_ucp_latitude'            => self::field( 'Latitude', 'number', 'number', null, 'sanitize_latitude', 'step="any"' ),
+				'_ucp_longitude'           => self::field( 'Longitude', 'number', 'number', null, 'sanitize_longitude', 'step="any"' ),
 				'_ucp_activity_date'       => self::legacy_field( 'Activity date', 'date', 'string', '', 'sanitize_date' ),
 			),
 			'ucp_publication' => array(
 				'_ucp_author_display'   => self::field( 'Authors' ),
 				'_ucp_publication_date' => self::field( 'Publication date', 'date', 'string', '', 'sanitize_date' ),
+				'_ucp_publication_year' => self::field( 'Publication year', 'number', 'integer', 0, 'sanitize_publication_year', 'min="1900" max="2100"' ),
 				'_ucp_publication_type' => self::field( 'Publication type', 'select', 'string', 'other', 'sanitize_publication_type', '', self::publication_types() ),
 				'_ucp_journal'          => self::field( 'Journal / publisher' ),
 				'_ucp_doi_url'          => self::field( 'DOI URL', 'url', 'string', '', 'sanitize_url' ),
@@ -154,6 +158,11 @@ class UrbanCareProject_Metadata {
 				'_ucp_related_gallery_ids' => self::typed_id_array_field( 'Reusable galleries', 'gallery_select', 'sanitize_gallery_id_array' ),
 				'_ucp_story_lenses'      => self::story_lens_array_field(),
 				'_ucp_location'          => self::field( 'Location / field site', 'text', 'string', 'Kitengela, Kenya', 'sanitize_text' ),
+				'_ucp_audio_attachment_id' => self::field( 'Field audio file', 'number', 'integer', 0, 'sanitize_integer' ),
+				'_ucp_audio_transcript'  => self::field( 'Audio transcript / caption', 'textarea', 'string', '', 'sanitize_textarea' ),
+				'_ucp_video_url'         => self::field( 'Geolocated video URL', 'url', 'string', '', 'sanitize_url' ),
+				'_ucp_latitude'          => self::field( 'Latitude', 'number', 'number', null, 'sanitize_latitude', 'step="any"' ),
+				'_ucp_longitude'         => self::field( 'Longitude', 'number', 'number', null, 'sanitize_longitude', 'step="any"' ),
 				'_ucp_creator_credit'    => self::field( 'Photographer / creator credit' ),
 				'_ucp_closing_statement' => self::field( 'Closing statement', 'textarea' ),
 				'_ucp_related_site_ids'  => self::typed_id_array_field( 'Study sites', 'study_site_select', 'sanitize_study_site_id_array' ),
@@ -181,6 +190,16 @@ class UrbanCareProject_Metadata {
 		return array(
 			'institutional' => 'Institutional',
 			'individual'    => 'Individual',
+		);
+	}
+
+	public static function citizen_science_categories() {
+		return array(
+			''                         => 'Select sub-category',
+			'school-workshop'          => 'School Workshop',
+			'participatory-sampling'   => 'Participatory Air/Water/Soil Sampling',
+			'dialogue-science-society' => 'Dialogue Science Society',
+			'artistic-approaches'      => 'Artistic Approaches',
 		);
 	}
 
@@ -486,6 +505,17 @@ class UrbanCareProject_Metadata {
 	public static function sanitize_partner_type( $value ) {
 		$value = sanitize_key( $value );
 		return array_key_exists( $value, self::partner_types() ) ? $value : 'institutional';
+	}
+
+	public static function sanitize_citizen_science_category( $value ) {
+		$value = sanitize_key( $value );
+		return array_key_exists( $value, self::citizen_science_categories() ) ? $value : '';
+	}
+
+	public static function sanitize_publication_year( $value ) {
+		$year = absint( $value );
+		$max  = (int) gmdate( 'Y' ) + 2;
+		return $year >= 1900 && $year <= $max ? $year : 0;
 	}
 
 	private static function sanitize_array( $value, $callback ) {
