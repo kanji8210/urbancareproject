@@ -3,8 +3,43 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div class="wrap">
-	<h1><?php esc_html_e( 'Urban Care Project Settings', 'urbancareproject' ); ?></h1>
+<div class="wrap" style="max-width:1160px;">
+	<h1><?php esc_html_e( 'Urban Care Project — Control Center', 'urbancareproject' ); ?></h1>
+
+	<!-- Quick Create & Editorial Workspace Cards -->
+	<div style="background:#fff;border:1px solid #cbd5e1;padding:18px 20px;margin:16px 0 22px;">
+		<p style="margin:0 0 12px;font-family:monospace;font-size:11px;font-weight:700;color:#0e7090;letter-spacing:0.06em;">
+			[ QUICK CREATE &amp; VISUAL EDITING WORKSPACE ]
+		</p>
+		<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;">
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=urbancare-post-studio&mode=field_story' ) ); ?>" class="button button-primary" style="text-align:center;padding:6px 10px;height:auto;">+ <?php esc_html_e( 'Add Field Story', 'urbancareproject' ); ?></a>
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=urbancare-post-studio&mode=activity' ) ); ?>" class="button button-primary" style="text-align:center;padding:6px 10px;height:auto;">+ <?php esc_html_e( 'Add Project Activity', 'urbancareproject' ); ?></a>
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=urbancare-post-studio&mode=citizen_science' ) ); ?>" class="button button-primary" style="text-align:center;padding:6px 10px;height:auto;">+ <?php esc_html_e( 'Add Citizens & Science', 'urbancareproject' ); ?></a>
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=urbancare-post-studio&mode=publication' ) ); ?>" class="button button-primary" style="text-align:center;padding:6px 10px;height:auto;">+ <?php esc_html_e( 'Add Publication', 'urbancareproject' ); ?></a>
+			<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ucp_study_site' ) ); ?>" class="button" style="text-align:center;padding:6px 10px;height:auto;">+ <?php esc_html_e( 'Add Study Site', 'urbancareproject' ); ?></a>
+			<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ucp_team' ) ); ?>" class="button" style="text-align:center;padding:6px 10px;height:auto;">+ <?php esc_html_e( 'Add Team Member', 'urbancareproject' ); ?></a>
+			<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ucp_partner' ) ); ?>" class="button" style="text-align:center;padding:6px 10px;height:auto;">+ <?php esc_html_e( 'Add Partner', 'urbancareproject' ); ?></a>
+			<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ucp_gallery' ) ); ?>" class="button" style="text-align:center;padding:6px 10px;height:auto;">+ <?php esc_html_e( 'Add Gallery', 'urbancareproject' ); ?></a>
+		</div>
+		<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=urbancare-post-studio' ) ); ?>" class="button"><?php esc_html_e( 'Open Unified Post Studio', 'urbancareproject' ); ?></a>
+			<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=ucp_page' ) ); ?>" class="button"><?php esc_html_e( 'Editorial Pages (Visual Builder)', 'urbancareproject' ); ?></a>
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=urbancare-featured-grid' ) ); ?>" class="button"><?php esc_html_e( 'Homepage Featured Grid', 'urbancareproject' ); ?></a>
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=urbancare-site-copy' ) ); ?>" class="button"><?php esc_html_e( 'Site Copy & Global UI', 'urbancareproject' ); ?></a>
+			<?php if ( class_exists( 'UrbanCareProject_Visual_Editor' ) && UrbanCareProject_Visual_Editor::is_authorized_editor( wp_get_current_user() ) ) : ?>
+				<a href="<?php echo esc_url( UrbanCareProject_Visual_Editor::launch_url( '/' ) ); ?>" target="_blank" class="button button-primary" style="background:#168653;border-color:#168653;">
+					<?php esc_html_e( 'Edit Visually on Live Site ↗', 'urbancareproject' ); ?>
+				</a>
+			<?php endif; ?>
+		</div>
+	</div>
+
+	<?php if ( ! current_user_can( 'manage_options' ) ) : ?>
+		</div>
+		<?php return; ?>
+	<?php endif; ?>
+
+	<h2><?php esc_html_e( 'Frontend Integration & API Settings', 'urbancareproject' ); ?></h2>
 	<?php settings_errors(); ?>
 	<?php
 	$sync_status  = isset( $_GET['ucp_sync_status'] ) ? sanitize_key( wp_unslash( $_GET['ucp_sync_status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended

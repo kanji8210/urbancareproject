@@ -55,6 +55,7 @@ class UrbanCareProject {
 		$this->loader->add_filter( 'wp_insert_post_empty_content', $seeder, 'prevent_additional_project', 10, 2 );
 		$this->loader->add_action( 'admin_menu', $admin, 'add_plugin_admin_menu' );
 		$this->loader->add_action( 'admin_menu', $post_studio, 'add_admin_menu', 20 );
+		$this->loader->add_action( 'admin_menu', $admin, 'organize_admin_menu', 999 );
 		$this->loader->add_action( 'admin_enqueue_scripts', $post_studio, 'enqueue_assets' );
 		$this->loader->add_action( 'admin_post_ucp_save_unified_post', $post_studio, 'handle_save' );
 		$this->loader->add_filter( 'post_row_actions', $post_studio, 'add_row_actions', 10, 2 );

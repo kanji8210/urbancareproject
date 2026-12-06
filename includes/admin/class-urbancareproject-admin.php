@@ -17,28 +17,53 @@ class UrbanCareProject_Admin {
 		add_menu_page(
 			__( 'Urban Care Project', 'urbancareproject' ),
 			__( 'Urban Care', 'urbancareproject' ),
-			'manage_options',
+			'edit_posts',
 			'urbancareproject-settings',
 			array( $this, 'display_plugin_setup_page' ),
 			'dashicons-location-alt',
 			3
 		);
 
+		// Quick Create shortcuts for every Urban Care content type under the Urban Care menu.
 		add_submenu_page(
 			'urbancareproject-settings',
-			__( 'Editorial Pages', 'urbancareproject' ),
-			__( 'Editorial Pages', 'urbancareproject' ),
+			__( 'Add Field Story', 'urbancareproject' ),
+			__( '↳ Add Field Story', 'urbancareproject' ),
 			'edit_posts',
-			'edit.php?post_type=ucp_page'
+			'admin.php?page=urbancare-post-studio&mode=field_story'
 		);
 
 		add_submenu_page(
 			'urbancareproject-settings',
-			__( 'Project Content', 'urbancareproject' ),
-			__( 'Project Content', 'urbancareproject' ),
+			__( 'Add Project Activity', 'urbancareproject' ),
+			__( '↳ Add Project Activity', 'urbancareproject' ),
 			'edit_posts',
-			'ucp-project-content',
-			array( $this, 'open_project_content' )
+			'admin.php?page=urbancare-post-studio&mode=activity'
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
+			__( 'Add Citizens & Science', 'urbancareproject' ),
+			__( '↳ Add Citizens & Science', 'urbancareproject' ),
+			'edit_posts',
+			'admin.php?page=urbancare-post-studio&mode=citizen_science'
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
+			__( 'Add Publication', 'urbancareproject' ),
+			__( '↳ Add Publication', 'urbancareproject' ),
+			'edit_posts',
+			'admin.php?page=urbancare-post-studio&mode=publication'
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
+			__( 'Edit Visually on Site', 'urbancareproject' ),
+			__( 'Edit Visually on Site ↗', 'urbancareproject' ),
+			'edit_pages',
+			'urbancare-launch-visual',
+			array( $this, 'redirect_to_visual_editor' )
 		);
 
 		add_submenu_page(
@@ -52,9 +77,67 @@ class UrbanCareProject_Admin {
 
 		add_submenu_page(
 			'urbancareproject-settings',
+			__( 'Site Copy & Global UI', 'urbancareproject' ),
+			__( 'Site Copy & Global UI', 'urbancareproject' ),
+			'edit_pages',
+			'urbancare-site-copy',
+			array( $this, 'display_site_copy_page' )
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
+			__( 'Citizens & Science', 'urbancareproject' ),
+			__( 'Citizens & Science', 'urbancareproject' ),
+			'edit_posts',
+			'edit.php?post_type=ucp_activity&ucp_activity_type=citizen-science'
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
+			__( 'Add Study Site', 'urbancareproject' ),
+			__( '↳ Add Study Site', 'urbancareproject' ),
+			'edit_posts',
+			'post-new.php?post_type=ucp_study_site'
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
+			__( 'Add Team Member', 'urbancareproject' ),
+			__( '↳ Add Team Member', 'urbancareproject' ),
+			'edit_posts',
+			'post-new.php?post_type=ucp_team'
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
+			__( 'Add Partner', 'urbancareproject' ),
+			__( '↳ Add Partner', 'urbancareproject' ),
+			'edit_posts',
+			'post-new.php?post_type=ucp_partner'
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
+			__( 'Add Gallery', 'urbancareproject' ),
+			__( '↳ Add Gallery', 'urbancareproject' ),
+			'edit_posts',
+			'post-new.php?post_type=ucp_gallery'
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
+			__( 'Project Content', 'urbancareproject' ),
+			__( 'Project Content', 'urbancareproject' ),
+			'edit_posts',
+			'ucp-project-content',
+			array( $this, 'open_project_content' )
+		);
+
+		add_submenu_page(
+			'urbancareproject-settings',
+			__( 'Overview & Settings', 'urbancareproject' ),
 			__( 'Settings', 'urbancareproject' ),
-			__( 'Settings', 'urbancareproject' ),
-			'manage_options',
+			'edit_posts',
 			'urbancareproject-settings',
 			array( $this, 'display_plugin_setup_page' )
 		);
@@ -67,6 +150,84 @@ class UrbanCareProject_Admin {
 			'urbancareproject-stats',
 			array( $this, 'display_stats_page' )
 		);
+	}
+
+	/**
+	 * Deduplicate and logically group all Urban Care submenu items.
+	 */
+	public function organize_admin_menu() {
+		global $submenu;
+		$parent = 'urbancareproject-settings';
+		if ( empty( $submenu[ $parent ] ) || ! is_array( $submenu[ $parent ] ) ) {
+			return;
+		}
+
+		$ordered_slugs = array(
+			'urbancare-post-studio',
+			'admin.php?page=urbancare-post-studio&mode=field_story',
+			'admin.php?page=urbancare-post-studio&mode=activity',
+			'admin.php?page=urbancare-post-studio&mode=citizen_science',
+			'admin.php?page=urbancare-post-studio&mode=publication',
+			'urbancare-launch-visual',
+			'edit.php?post_type=ucp_page',
+			'urbancare-featured-grid',
+			'urbancare-site-copy',
+			'edit.php?post_type=ucp_field_story',
+			'edit.php?post_type=ucp_activity',
+			'edit.php?post_type=ucp_activity&ucp_activity_type=citizen-science',
+			'edit.php?post_type=ucp_publication',
+			'edit.php?post_type=ucp_study_site',
+			'post-new.php?post_type=ucp_study_site',
+			'edit.php?post_type=ucp_team',
+			'post-new.php?post_type=ucp_team',
+			'edit.php?post_type=ucp_partner',
+			'post-new.php?post_type=ucp_partner',
+			'edit.php?post_type=ucp_gallery',
+			'post-new.php?post_type=ucp_gallery',
+			'ucp-project-content',
+			'urbancareproject-settings',
+			'urbancareproject-stats',
+		);
+
+		// Hide redundant auto-registered singleton CPT entries (`ucp_project` is linked via `ucp-project-content`).
+		$hidden_slugs = array(
+			'edit.php?post_type=ucp_project',
+			'edit.php?post_type=ucp_site_content',
+		);
+
+		$by_slug   = array();
+		$remaining = array();
+		foreach ( $submenu[ $parent ] as $item ) {
+			$slug = isset( $item[2] ) ? $item[2] : '';
+			if ( in_array( $slug, $hidden_slugs, true ) ) {
+				continue;
+			}
+			if ( isset( $by_slug[ $slug ] ) ) {
+				continue;
+			}
+			$by_slug[ $slug ] = $item;
+		}
+
+		$sorted = array();
+		foreach ( $ordered_slugs as $slug ) {
+			if ( isset( $by_slug[ $slug ] ) ) {
+				$sorted[] = $by_slug[ $slug ];
+				unset( $by_slug[ $slug ] );
+			}
+		}
+		foreach ( $by_slug as $leftover ) {
+			$remaining[] = $leftover;
+		}
+
+		$submenu[ $parent ] = array_merge( $sorted, $remaining ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	}
+
+	public function redirect_to_visual_editor() {
+		if ( ! class_exists( 'UrbanCareProject_Visual_Editor' ) || ! UrbanCareProject_Visual_Editor::is_authorized_editor( wp_get_current_user() ) ) {
+			wp_die( esc_html__( 'Only Administrators and Editors can launch Visual Edit Mode.', 'urbancareproject' ) );
+		}
+		wp_safe_redirect( UrbanCareProject_Visual_Editor::launch_url( '/' ) );
+		exit;
 	}
 
 	public function open_project_content() {
@@ -168,5 +329,9 @@ class UrbanCareProject_Admin {
 
 	public function display_featured_grid_page() {
 		include URBANCAREPROJECT_PATH . 'includes/admin/partials/urbancareproject-featured-grid-display.php';
+	}
+
+	public function display_site_copy_page() {
+		include URBANCAREPROJECT_PATH . 'includes/admin/partials/urbancareproject-site-copy-display.php';
 	}
 }
