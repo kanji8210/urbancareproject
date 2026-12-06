@@ -295,26 +295,64 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 	}
 
 	private function serialize_featured_item( $post ) {
-		$section_label = $this->resolve_section_label( $post );
-		$route_path    = $this->resolve_route_path( $post );
-		$excerpt       = $this->resolve_unabridged_excerpt( $post );
-		$image         = $this->resolve_featured_image( $post );
-		$location      = $this->resolve_location( $post );
-		$focus         = $this->resolve_focus( $post );
+		$section_label   = $this->resolve_section_label( $post );
+		$route_path      = $this->resolve_route_path( $post );
+		$excerpt         = $this->resolve_unabridged_excerpt( $post );
+		$image           = $this->resolve_featured_image( $post );
+		$location        = $this->resolve_location( $post );
+		$research_lenses = $this->resolve_research_lenses( $post );
+		$focus           = $this->resolve_focus( $post );
 
 		return array(
-			'id'             => (int) $post->ID,
-			'title'          => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
-			'slug'           => $post->post_name,
-			'post_type'      => $post->post_type,
-			'section_label'  => $section_label,
-			'route_path'     => $route_path,
-			'location'       => $location,
-			'focus'          => $focus,
-			'excerpt'        => $excerpt,
-			'featured_image' => $image,
-			'date'           => get_the_date( 'c', $post ),
+			'id'              => (int) $post->ID,
+			'title'           => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
+			'slug'            => $post->post_name,
+			'post_type'       => $post->post_type,
+			'section_label'   => $section_label,
+			'route_path'      => $route_path,
+			'location'        => $location,
+			'research_lenses' => $research_lenses,
+			'focus'           => $focus,
+			'excerpt'         => $excerpt,
+			'featured_image'  => $image,
+			'date'            => get_the_date( 'c', $post ),
 		);
+	}
+
+	private function resolve_research_lenses( $post ) {
+		$lenses = get_post_meta( $post->ID, '_ucp_story_lenses', true );
+		if ( is_array( $lenses ) && ! empty( $lenses ) ) {
+			$titles = array();
+			foreach ( $lenses as $lens ) {
+				if ( is_array( $lens ) && ! empty( $lens['title'] ) ) {
+					$titles[] = trim( (string) $lens['title'] );
+				}
+			}
+			if ( ! empty( $titles ) ) {
+				return implode( ', ', array_slice( $titles, 0, 2 ) );
+			}
+		}
+
+		$methods = wp_get_object_terms( $post->ID, 'ucp_method', array( 'fields' => 'names' ) );
+		if ( ! is_wp_error( $methods ) && ! empty( $methods ) && is_array( $methods ) ) {
+			return implode( ', ', array_slice( array_map( 'trim', $methods ), 0, 2 ) );
+		}
+
+		$activity_types = wp_get_object_terms( $post->ID, 'ucp_activity_type', array( 'fields' => 'names' ) );
+		if ( ! is_wp_error( $activity_types ) && ! empty( $activity_types ) && is_array( $activity_types ) ) {
+			return implode( ', ', array_slice( array_map( 'trim', $activity_types ), 0, 2 ) );
+		}
+
+		switch ( $post->post_type ) {
+			case 'ucp_field_story':
+				return 'Field Observation & Visual Inquiry';
+			case 'ucp_activity':
+				return 'Participatory Fieldwork';
+			case 'ucp_publication':
+				return 'Peer-Reviewed Analysis';
+			default:
+				return 'Urbanization, Environment & Health';
+		}
 	}
 
 	private function resolve_location( $post ) {
