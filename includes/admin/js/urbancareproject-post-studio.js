@@ -63,7 +63,7 @@
 			node.hidden = allowed.indexOf(activeType) === -1;
 		});
 
-		if (titleLabel) {
+		if (titleLabel && radios.length > 0) {
 			if (activeType === 'publication') {
 				titleLabel.innerHTML = 'Full Bibliographic Citation / Publication Title <span class="ucp-required">*</span>';
 				if (titleInput) {
@@ -413,6 +413,54 @@
 			Array.prototype.slice.call(teamList.querySelectorAll('.ucp-check-row')).forEach(function (row) {
 				var txt = row.getAttribute('data-search-text') || '';
 				row.style.display = (!q || txt.indexOf(q) !== -1) ? 'flex' : 'none';
+			});
+		});
+	}
+
+	// 10. Partner Logo Picker.
+	var logoWrap = root.querySelector('[data-ucp-partner-logo]');
+	if (logoWrap) {
+		var logoInput = logoWrap.querySelector('[data-ucp-logo-id]');
+		var logoPreview = logoWrap.querySelector('[data-ucp-logo-preview]');
+		var logoSelectBtn = logoWrap.querySelector('[data-ucp-logo-select]');
+		var logoRemoveBtn = logoWrap.querySelector('[data-ucp-logo-remove]');
+
+		logoSelectBtn.addEventListener('click', function () {
+			if (!window.wp || !window.wp.media) return;
+			var frame = window.wp.media({ title: 'Choose Partner Logo', button: { text: 'Use Logo' }, library: { type: 'image' }, multiple: false });
+			frame.on('select', function () {
+				var att = frame.state().get('selection').first().toJSON();
+				var src = att.sizes && att.sizes.medium ? att.sizes.medium.url : att.url;
+				logoInput.value = String(att.id);
+				logoPreview.innerHTML = '<img src="' + src + '" alt="" style="object-fit:contain;background:#fff;padding:8px;max-width:240px;" />';
+				logoRemoveBtn.hidden = false;
+			});
+			frame.open();
+		});
+
+		logoRemoveBtn.addEventListener('click', function () {
+			logoInput.value = '0';
+			logoPreview.innerHTML = '';
+			logoRemoveBtn.hidden = true;
+		});
+	}
+
+	// 11. Editorial Page / Project Live Preview Toggle.
+	var studioPrevToggle = root.querySelector('[data-ucp-studio-preview-toggle]');
+	var studioPrevPanel = root.querySelector('[data-ucp-studio-preview-panel]');
+	var studioPrevIframe = root.querySelector('[data-ucp-studio-preview-iframe]');
+	if (studioPrevToggle && studioPrevPanel && studioPrevIframe) {
+		studioPrevToggle.addEventListener('click', function () {
+			var opening = studioPrevPanel.hidden;
+			studioPrevPanel.hidden = !opening;
+			studioPrevToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+			if (opening && studioPrevIframe.getAttribute('src') === 'about:blank') {
+				studioPrevIframe.setAttribute('src', studioPrevIframe.getAttribute('data-src') || '');
+			}
+		});
+		Array.prototype.slice.call(root.querySelectorAll('[data-ucp-studio-vp]')).forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				studioPrevIframe.style.width = btn.getAttribute('data-ucp-studio-vp') || '100%';
 			});
 		});
 	}

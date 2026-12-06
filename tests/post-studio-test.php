@@ -66,6 +66,10 @@ function sanitize_title( $v ) { return trim( preg_replace( '/[^a-z0-9]+/', '-', 
 function sanitize_text_field( $v ) { return trim( strip_tags( (string) $v ) ); }
 function sanitize_textarea_field( $v ) { return trim( strip_tags( (string) $v ) ); }
 function esc_url_raw( $v ) { return filter_var( (string) $v, FILTER_VALIDATE_URL ) ? (string) $v : ''; }
+function sanitize_email( $v ) { return filter_var( (string) $v, FILTER_VALIDATE_EMAIL ) ? (string) $v : ''; }
+function esc_url( $v ) { return (string) $v; }
+function admin_url( $path = '' ) { return 'https://cms.example/wp-admin/' . ltrim( $path, '/' ); }
+function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
 function wp_kses_post( $v ) { return (string) $v; }
 function wp_attachment_is_image( $id ) { return $id >= 500 && $id < 600; }
 
@@ -282,6 +286,31 @@ $reclass_pub = UrbanCareProject_Post_Studio::save_post_data(
 );
 if ( 'ucp_publication' !== get_post_type( $pid ) || array( 511, 512 ) !== get_post_meta( $pid, '_ucp_gallery_ids', true ) || 2026 !== get_post_meta( $pid, '_ucp_publication_year', true ) || '2026-01-01' !== get_post_meta( $pid, '_ucp_publication_date', true ) ) {
 	throw new RuntimeException( 'Reclassification to Publication failed to preserve gallery or sync year/date.' );
+}
+
+// 6. Test saving structured Urban Care record types (Study Site, Team, Partner) and edit link override.
+$site_create = UrbanCareProject_Post_Studio::save_post_data(
+	array(
+		'ucp_studio_type'          => 'study_site',
+		'ucp_post_title'           => 'Milimani Station',
+		'ucp_post_content'         => '<p>Sensor station.</p>',
+		'ucp_post_excerpt'         => 'Milimani',
+		'_ucp_location_name'       => 'Milimani, Kitengela',
+		'_ucp_site_category'       => 'Sensor',
+		'_ucp_latitude'            => '-1.48',
+		'_ucp_longitude'           => '36.95',
+		'ucp_site_meta_present'    => '1',
+		'_ucp_coordinates_verified' => '1',
+	)
+);
+if ( is_wp_error( $site_create ) || 'ucp_study_site' !== get_post_type( $site_create['post_id'] ) || 'Milimani, Kitengela' !== get_post_meta( $site_create['post_id'], '_ucp_location_name', true ) ) {
+	throw new RuntimeException( 'Creating Study Site via custom form failed.' );
+}
+
+$studio_instance = new UrbanCareProject_Post_Studio();
+$intercepted_url = $studio_instance->filter_edit_post_link( 'https://cms.example/wp-admin/post.php?post=' . $site_create['post_id'] . '&action=edit', $site_create['post_id'], 'raw' );
+if ( false === strpos( $intercepted_url, 'page=urbancare-post-studio&post_id=' . $site_create['post_id'] ) ) {
+	throw new RuntimeException( 'get_edit_post_link did not route Urban Care post to custom form: ' . $intercepted_url );
 }
 
 echo "WordPress Unified Post Studio contract passed\n";

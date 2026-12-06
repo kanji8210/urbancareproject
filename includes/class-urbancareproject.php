@@ -59,6 +59,9 @@ class UrbanCareProject {
 		$this->loader->add_action( 'admin_enqueue_scripts', $post_studio, 'enqueue_assets' );
 		$this->loader->add_action( 'admin_post_ucp_save_unified_post', $post_studio, 'handle_save' );
 		$this->loader->add_filter( 'post_row_actions', $post_studio, 'add_row_actions', 10, 2 );
+		$this->loader->add_filter( 'get_edit_post_link', $post_studio, 'filter_edit_post_link', 10, 3 );
+		$this->loader->add_action( 'load-post.php', $post_studio, 'redirect_default_edit_screen' );
+		$this->loader->add_action( 'load-post-new.php', $post_studio, 'redirect_default_new_screen' );
 		$this->loader->add_action( 'admin_bar_menu', $visual_editor, 'add_admin_bar_button', 95 );
 		$this->loader->add_filter( 'post_row_actions', $visual_editor, 'add_page_row_actions', 10, 2 );
 		$this->loader->add_action( 'admin_post_ucp_launch_visual_editor', $visual_editor, 'handle_launch_visual_editor' );

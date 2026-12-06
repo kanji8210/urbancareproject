@@ -97,7 +97,7 @@ class UrbanCareProject_Admin {
 			__( 'Add Study Site', 'urbancareproject' ),
 			__( '↳ Add Study Site', 'urbancareproject' ),
 			'edit_posts',
-			'post-new.php?post_type=ucp_study_site'
+			'admin.php?page=urbancare-post-studio&mode=study_site'
 		);
 
 		add_submenu_page(
@@ -105,7 +105,7 @@ class UrbanCareProject_Admin {
 			__( 'Add Team Member', 'urbancareproject' ),
 			__( '↳ Add Team Member', 'urbancareproject' ),
 			'edit_posts',
-			'post-new.php?post_type=ucp_team'
+			'admin.php?page=urbancare-post-studio&mode=team'
 		);
 
 		add_submenu_page(
@@ -113,7 +113,7 @@ class UrbanCareProject_Admin {
 			__( 'Add Partner', 'urbancareproject' ),
 			__( '↳ Add Partner', 'urbancareproject' ),
 			'edit_posts',
-			'post-new.php?post_type=ucp_partner'
+			'admin.php?page=urbancare-post-studio&mode=partner'
 		);
 
 		add_submenu_page(
@@ -121,7 +121,7 @@ class UrbanCareProject_Admin {
 			__( 'Add Gallery', 'urbancareproject' ),
 			__( '↳ Add Gallery', 'urbancareproject' ),
 			'edit_posts',
-			'post-new.php?post_type=ucp_gallery'
+			'admin.php?page=urbancare-post-studio&mode=gallery'
 		);
 
 		add_submenu_page(
@@ -177,13 +177,13 @@ class UrbanCareProject_Admin {
 			'edit.php?post_type=ucp_activity&ucp_activity_type=citizen-science',
 			'edit.php?post_type=ucp_publication',
 			'edit.php?post_type=ucp_study_site',
-			'post-new.php?post_type=ucp_study_site',
+			'admin.php?page=urbancare-post-studio&mode=study_site',
 			'edit.php?post_type=ucp_team',
-			'post-new.php?post_type=ucp_team',
+			'admin.php?page=urbancare-post-studio&mode=team',
 			'edit.php?post_type=ucp_partner',
-			'post-new.php?post_type=ucp_partner',
+			'admin.php?page=urbancare-post-studio&mode=partner',
 			'edit.php?post_type=ucp_gallery',
-			'post-new.php?post_type=ucp_gallery',
+			'admin.php?page=urbancare-post-studio&mode=gallery',
 			'ucp-project-content',
 			'urbancareproject-settings',
 			'urbancareproject-stats',
@@ -233,7 +233,7 @@ class UrbanCareProject_Admin {
 	public function open_project_content() {
 		$project_id = UrbanCareProject_Seeder::canonical_project_id();
 		if ( $project_id ) {
-			wp_safe_redirect( admin_url( 'post.php?post=' . $project_id . '&action=edit' ) );
+			wp_safe_redirect( UrbanCareProject_Post_Studio::edit_url( $project_id ) );
 			exit;
 		}
 		wp_die( esc_html__( 'The canonical Project record is unavailable. Reactivate the plugin to create it.', 'urbancareproject' ) );

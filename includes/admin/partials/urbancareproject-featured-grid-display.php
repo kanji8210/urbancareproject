@@ -180,13 +180,8 @@ function ucp_get_type_badge( $post_type ) {
 									</div>
 								</div>
 								<div class="ucp-actions" style="display: flex; align-items: center; gap: 4px;">
-									<?php if ( in_array( $item->post_type, UrbanCareProject_Post_Studio::SUPPORTED_POST_TYPES, true ) ) : ?>
-										<a href="<?php echo esc_url( UrbanCareProject_Post_Studio::edit_url( $item->ID ) ); ?>" class="button button-small" style="font-size: 11px; height: 26px; line-height: 24px; padding: 0 8px; border-color: #0e7090; color: #0e7090;" title="<?php esc_attr_e( 'Edit or reclassify in Unified Post Studio', 'urbancareproject' ); ?>">
-											<?php esc_html_e( 'Studio', 'urbancareproject' ); ?>
-										</a>
-									<?php endif; ?>
 									<?php if ( $edit_url ) : ?>
-										<a href="<?php echo esc_url( $edit_url ); ?>" target="_blank" class="button button-small ucp-edit-link" style="font-size: 11px; height: 26px; line-height: 24px; padding: 0 8px;" title="<?php esc_attr_e( 'Edit this content in a new tab', 'urbancareproject' ); ?>">
+										<a href="<?php echo esc_url( $edit_url ); ?>" target="_blank" class="button button-small ucp-edit-link" style="font-size: 11px; height: 26px; line-height: 24px; padding: 0 8px; border-color: #0e7090; color: #0e7090;" title="<?php esc_attr_e( 'Edit in Urban Care custom form', 'urbancareproject' ); ?>">
 											✏️ <?php esc_html_e( 'Edit Content ↗', 'urbancareproject' ); ?>
 										</a>
 									<?php endif; ?>

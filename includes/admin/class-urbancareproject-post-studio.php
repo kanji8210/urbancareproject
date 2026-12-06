@@ -1,15 +1,24 @@
 <?php
 /**
- * Dynamic Unified Post Creation & Reclassification Studio for Urban Care.
+ * Custom Unified Editorial & Record Form for ALL Urban Care Post Types.
  *
- * Allows editors to create, edit, and safely reclassify posts across:
+ * Replaces the default WordPress post editor (`post.php` / `post-new.php`) for every
+ * Urban Care custom post type so editors work exclusively in our tailored, distraction-free
+ * custom form while preserving 100% of WordPress CPTs, meta keys, revisions, and REST APIs.
+ *
+ * Reclassifiable Post Types (4-card switcher):
  * - Field Stories (`ucp_field_story`)
  * - Project Activity (`ucp_activity`)
  * - Citizens and Science (`ucp_activity` + `ucp_activity_type` term `citizen-science`)
  * - Publication (`ucp_publication`)
  *
- * Non-destructive by design: reuses existing CPTs, taxonomies, meta keys,
- * Homepage Featured Grid option, and Vercel on-demand revalidation hooks.
+ * Structured Urban Care Record Types (dedicated custom form views):
+ * - Study Site (`ucp_study_site`)
+ * - Team Member (`ucp_team`)
+ * - Partner (`ucp_partner`)
+ * - Reusable Gallery (`ucp_gallery`)
+ * - Editorial Page (`ucp_page`)
+ * - Canonical Project (`ucp_project`)
  *
  * @package UrbanCareProject
  */
@@ -25,10 +34,22 @@ class UrbanCareProject_Post_Studio {
 	const CS_TERM_SLUG = 'citizen-science';
 	const CS_TERM_NAME = 'Citizens and Science';
 
+	const RECLASSIFIABLE_POST_TYPES = array(
+		'ucp_field_story',
+		'ucp_activity',
+		'ucp_publication',
+	);
+
 	const SUPPORTED_POST_TYPES = array(
 		'ucp_field_story',
 		'ucp_activity',
 		'ucp_publication',
+		'ucp_study_site',
+		'ucp_team',
+		'ucp_partner',
+		'ucp_gallery',
+		'ucp_page',
+		'ucp_project',
 	);
 
 	const STUDIO_TYPES = array(
@@ -62,11 +83,65 @@ class UrbanCareProject_Post_Studio {
 		),
 	);
 
+	const RECORD_TYPES = array(
+		'study_site' => array(
+			'label'       => 'Study Site',
+			'post_type'   => 'ucp_study_site',
+			'route'       => '/observatory',
+			'color'       => '#b91c1c',
+			'description' => 'Geolocated field site marker shown on the Kitengela Observatory map.',
+		),
+		'team'       => array(
+			'label'       => 'Team Member',
+			'post_type'   => 'ucp_team',
+			'route'       => '/team-partners',
+			'color'       => '#0f766e',
+			'description' => 'Researcher, practitioner, or artist profile with portrait and academic links.',
+		),
+		'partner'    => array(
+			'label'       => 'Partner',
+			'post_type'   => 'ucp_partner',
+			'route'       => '/team-partners',
+			'color'       => '#334155',
+			'description' => 'Institutional or individual partner organization with logo and project role.',
+		),
+		'gallery'    => array(
+			'label'       => 'Reusable Gallery',
+			'post_type'   => 'ucp_gallery',
+			'route'       => '/ (Hero & Pages)',
+			'color'       => '#4f46e5',
+			'description' => 'Ordered image set reusable across the Homepage Hero Slideshow and Editorial Pages.',
+		),
+		'page'       => array(
+			'label'       => 'Editorial Page',
+			'post_type'   => 'ucp_page',
+			'route'       => 'Live Route',
+			'color'       => '#1d4ed8',
+			'description' => 'Hero framing, narrative chapters, galleries, and live split-screen preview.',
+		),
+		'project'    => array(
+			'label'       => 'Project Content',
+			'post_type'   => 'ucp_project',
+			'route'       => '/urban-care-here',
+			'color'       => '#0369a1',
+			'description' => 'Canonical Urban Care Here project framing, funding, objectives, and methodology.',
+		),
+	);
+
 	const CANONICAL_THEMES = array(
 		'urbanization-dynamics' => 'Urbanization Dynamics',
 		'environment'           => 'Environment',
 		'health'                => 'Health',
 	);
+
+	/**
+	 * Return combined type definitions across both reclassifiable posts and structured records.
+	 *
+	 * @return array
+	 */
+	public static function all_types() {
+		return array_merge( self::STUDIO_TYPES, self::RECORD_TYPES );
+	}
 
 	/**
 	 * Register the submenu page under Urban Care.
@@ -84,7 +159,75 @@ class UrbanCareProject_Post_Studio {
 	}
 
 	/**
-	 * Add "Edit in Unified Studio" row action to supported CPT list tables.
+	 * Filter `get_edit_post_link` so EVERY Urban Care post opens in our custom form
+	 * instead of the default WordPress editor.
+	 *
+	 * @param string $link    Default WP edit link.
+	 * @param int    $post_id Post ID.
+	 * @param string $context Link context.
+	 * @return string
+	 */
+	public function filter_edit_post_link( $link, $post_id, $context = 'display' ) {
+		$post_type = get_post_type( $post_id );
+		if ( ! $post_type || ! in_array( $post_type, self::SUPPORTED_POST_TYPES, true ) ) {
+			return $link;
+		}
+		if ( isset( $_GET['ucp_classic'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return $link;
+		}
+
+		$studio_url = self::edit_url( (int) $post_id );
+		return 'display' === $context ? esc_url( $studio_url ) : $studio_url;
+	}
+
+	/**
+	 * Intercept direct visits to `post.php?post=<ID>&action=edit` for Urban Care post types
+	 * and redirect seamlessly into our custom Urban Care form.
+	 */
+	public function redirect_default_edit_screen() {
+		if ( isset( $_GET['ucp_classic'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+		$action  = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'edit' !== $action || $post_id <= 0 ) {
+			return;
+		}
+		$post_type = get_post_type( $post_id );
+		if ( ! $post_type || ! in_array( $post_type, self::SUPPORTED_POST_TYPES, true ) ) {
+			return;
+		}
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
+		wp_safe_redirect( self::edit_url( $post_id ) );
+		exit;
+	}
+
+	/**
+	 * Intercept direct visits to `post-new.php?post_type=ucp_*` and redirect into our custom form
+	 * pre-selected for that post type.
+	 */
+	public function redirect_default_new_screen() {
+		if ( isset( $_GET['ucp_classic'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+		$post_type = isset( $_GET['post_type'] ) ? sanitize_key( wp_unslash( $_GET['post_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! $post_type || ! in_array( $post_type, self::SUPPORTED_POST_TYPES, true ) ) {
+			return;
+		}
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			return;
+		}
+
+		$mode = self::post_type_to_mode( $post_type );
+		wp_safe_redirect( self::create_url( $mode ) );
+		exit;
+	}
+
+	/**
+	 * Ensure row actions on Urban Care CPT list tables cleanly link to our custom form.
 	 *
 	 * @param array   $actions Existing row actions.
 	 * @param WP_Post $post    Current post.
@@ -98,31 +241,18 @@ class UrbanCareProject_Post_Studio {
 			return $actions;
 		}
 
-		$studio_url = self::edit_url( $post->ID );
-		$link       = sprintf(
+		$studio_url      = self::edit_url( $post->ID );
+		$actions['edit'] = sprintf(
 			'<a href="%1$s" style="font-weight:600;color:#0e7090;">%2$s</a>',
 			esc_url( $studio_url ),
-			esc_html__( 'Edit in Unified Studio', 'urbancareproject' )
+			esc_html__( 'Edit in Urban Care Form', 'urbancareproject' )
 		);
 
-		$updated = array();
-		$inserted = false;
-		foreach ( $actions as $key => $value ) {
-			$updated[ $key ] = $value;
-			if ( 'edit' === $key ) {
-				$updated['ucp_unified_studio'] = $link;
-				$inserted                      = true;
-			}
-		}
-		if ( ! $inserted ) {
-			$updated['ucp_unified_studio'] = $link;
-		}
-
-		return $updated;
+		return $actions;
 	}
 
 	/**
-	 * Helper URL to open a post in the Unified Studio.
+	 * Helper URL to open a post in our custom form.
 	 *
 	 * @param int $post_id Post ID (0 for new post).
 	 * @return string
@@ -133,6 +263,22 @@ class UrbanCareProject_Post_Studio {
 			$args['post_id'] = absint( $post_id );
 		}
 		return add_query_arg( $args, admin_url( 'admin.php' ) );
+	}
+
+	/**
+	 * Helper URL to create a new post of a given studio mode.
+	 *
+	 * @param string $mode Studio mode key.
+	 * @return string
+	 */
+	public static function create_url( $mode = 'field_story' ) {
+		return add_query_arg(
+			array(
+				'page' => self::PAGE_SLUG,
+				'mode' => sanitize_key( $mode ),
+			),
+			admin_url( 'admin.php' )
+		);
 	}
 
 	/**
@@ -172,34 +318,47 @@ class UrbanCareProject_Post_Studio {
 				'homeHeroIds' => $usage_data['home_hero_ids'],
 				'usageMap'    => $usage_data['usage_map'],
 				'studySites'  => self::get_study_sites_data(),
-				'studioTypes' => self::STUDIO_TYPES,
+				'studioTypes' => self::all_types(),
 			)
 		);
 	}
 
 	/**
-	 * Detect which Unified Studio classification a WP_Post currently belongs to.
+	 * Map a WP CPT slug to its default studio mode.
+	 *
+	 * @param string $post_type WP CPT slug.
+	 * @return string
+	 */
+	public static function post_type_to_mode( $post_type ) {
+		$map = array(
+			'ucp_field_story' => 'field_story',
+			'ucp_activity'    => 'activity',
+			'ucp_publication' => 'publication',
+			'ucp_study_site'  => 'study_site',
+			'ucp_team'        => 'team',
+			'ucp_partner'     => 'partner',
+			'ucp_gallery'     => 'gallery',
+			'ucp_page'        => 'page',
+			'ucp_project'     => 'project',
+		);
+		return isset( $map[ $post_type ] ) ? $map[ $post_type ] : 'field_story';
+	}
+
+	/**
+	 * Detect which studio classification a WP_Post currently belongs to.
 	 *
 	 * @param WP_Post|null $post Post object.
-	 * @return string One of field_story, activity, citizen_science, publication.
+	 * @return string
 	 */
 	public static function detect_studio_type( $post ) {
 		if ( ! $post instanceof WP_Post ) {
 			return 'field_story';
 		}
-
-		if ( 'ucp_field_story' === $post->post_type ) {
-			return 'field_story';
-		}
-		if ( 'ucp_publication' === $post->post_type ) {
-			return 'publication';
-		}
 		if ( 'ucp_activity' === $post->post_type ) {
 			$has_cs_term = function_exists( 'has_term' ) && has_term( self::CS_TERM_SLUG, 'ucp_activity_type', $post );
 			return $has_cs_term ? 'citizen_science' : 'activity';
 		}
-
-		return 'field_story';
+		return self::post_type_to_mode( $post->post_type );
 	}
 
 	/**
@@ -209,17 +368,14 @@ class UrbanCareProject_Post_Studio {
 	 * @return string
 	 */
 	public static function studio_type_to_post_type( $studio_type ) {
-		return isset( self::STUDIO_TYPES[ $studio_type ]['post_type'] )
-			? self::STUDIO_TYPES[ $studio_type ]['post_type']
+		$all = self::all_types();
+		return isset( $all[ $studio_type ]['post_type'] )
+			? $all[ $studio_type ]['post_type']
 			: 'ucp_field_story';
 	}
 
 	/**
 	 * Return all attachment IDs currently used on the Home Hero Slideshow.
-	 *
-	 * Mirrors `normalizeHomeSlides` on the Next.js frontend:
-	 * checks the `home` `ucp_page` featured image, direct `_ucp_gallery_ids`,
-	 * and every gallery referenced in `_ucp_related_gallery_ids`.
 	 *
 	 * @return int[]
 	 */
@@ -264,7 +420,7 @@ class UrbanCareProject_Post_Studio {
 	/**
 	 * Build an image usage & deduplication map across Home Hero Slideshow and all Urban Care posts.
 	 *
-	 * @param int $exclude_post_id Current post ID being edited (excluded from "other post" count).
+	 * @param int $exclude_post_id Current post ID being edited.
 	 * @return array{home_hero_ids: int[], usage_map: array<int, array{home_hero: bool, others: string[]}>}
 	 */
 	public static function get_image_usage_map( $exclude_post_id = 0 ) {
@@ -326,7 +482,7 @@ class UrbanCareProject_Post_Studio {
 	}
 
 	/**
-	 * Fetch all Study Sites with coordinates for the selector and JS auto-fill.
+	 * Fetch all Study Sites with coordinates for selector and JS auto-fill.
 	 *
 	 * @return array
 	 */
@@ -358,7 +514,7 @@ class UrbanCareProject_Post_Studio {
 	}
 
 	/**
-	 * Render the Unified Post Studio admin screen.
+	 * Render the custom Urban Care Post Studio screen.
 	 */
 	public function render_page() {
 		if ( ! current_user_can( 'edit_posts' ) ) {
@@ -369,7 +525,7 @@ class UrbanCareProject_Post_Studio {
 	}
 
 	/**
-	 * Handle admin-post form submission for creating, updating, or reclassifying a post.
+	 * Handle admin-post form submission for creating, updating, or reclassifying any Urban Care post.
 	 */
 	public function handle_save() {
 		if ( ! current_user_can( 'edit_posts' ) ) {
@@ -399,7 +555,6 @@ class UrbanCareProject_Post_Studio {
 			exit;
 		}
 
-		// Trigger instant Vercel on-demand revalidation across all impacted routes.
 		$frontend_sync = new UrbanCareProject_Frontend_Sync();
 		$frontend_sync->revalidate_unified_post(
 			$result['old_post_type'],
@@ -425,17 +580,15 @@ class UrbanCareProject_Post_Studio {
 	}
 
 	/**
-	 * Core save & safe reclassification routine.
-	 *
-	 * Preserves post ID, slug, shared fields, and orphaned metadata safely across
-	 * post-type transitions without duplicating posts.
+	 * Core save & safe reclassification routine for all 9 Urban Care post types.
 	 *
 	 * @param array $input Raw unslashed form input.
-	 * @return array|WP_Error Result summary or WP_Error on validation failure.
+	 * @return array|WP_Error
 	 */
 	public static function save_post_data( array $input ) {
+		$all_types   = self::all_types();
 		$studio_type = isset( $input['ucp_studio_type'] ) ? sanitize_key( $input['ucp_studio_type'] ) : 'field_story';
-		if ( ! isset( self::STUDIO_TYPES[ $studio_type ] ) ) {
+		if ( ! isset( $all_types[ $studio_type ] ) ) {
 			$studio_type = 'field_story';
 		}
 		$target_post_type = self::studio_type_to_post_type( $studio_type );
@@ -464,13 +617,22 @@ class UrbanCareProject_Post_Studio {
 			$old_post_type   = $existing->post_type;
 			$old_studio_type = self::detect_studio_type( $existing );
 
-			// Safe reclassification: update post_type in-place without changing ID or slug.
-			if ( $old_post_type !== $target_post_type ) {
+			// Allow safe in-place reclassification across the 4 editorial article types.
+			$can_reclassify = in_array( $old_post_type, self::RECLASSIFIABLE_POST_TYPES, true )
+				&& in_array( $target_post_type, self::RECLASSIFIABLE_POST_TYPES, true );
+
+			if ( $can_reclassify && $old_post_type !== $target_post_type ) {
 				set_post_type( $post_id, $target_post_type );
 				$reclassified = true;
-			} elseif ( $old_studio_type !== $studio_type ) {
-				// Reclassified between Project Activity and Citizens & Science (same CPT, different taxonomy state).
+			} elseif ( $can_reclassify && $old_studio_type !== $studio_type ) {
 				$reclassified = true;
+			} else {
+				// Keep non-reclassifiable record types (page, study_site, team, partner, gallery, project) locked to their CPT.
+				$target_post_type = $old_post_type;
+				$studio_type      = self::post_type_to_mode( $old_post_type );
+				if ( 'ucp_activity' === $old_post_type && isset( $input['ucp_studio_type'] ) && 'citizen_science' === sanitize_key( $input['ucp_studio_type'] ) ) {
+					$studio_type = 'citizen_science';
+				}
 			}
 
 			$updated = wp_update_post(
@@ -487,6 +649,10 @@ class UrbanCareProject_Post_Studio {
 				return $updated;
 			}
 		} else {
+			if ( in_array( $target_post_type, array( 'ucp_page', 'ucp_project' ), true ) ) {
+				return new WP_Error( 'ucp_fixed_record', __( 'Editorial Pages and Project Content are fixed records and cannot be duplicated.', 'urbancareproject' ) );
+			}
+
 			$created = wp_insert_post(
 				array(
 					'post_type'    => $target_post_type,
@@ -505,7 +671,7 @@ class UrbanCareProject_Post_Studio {
 			$old_studio_type = $studio_type;
 		}
 
-		// 1. Lead / Featured Image (shared across all types).
+		// 1. Lead / Featured Image / Portrait (shared).
 		if ( array_key_exists( 'ucp_featured_image_id', $input ) ) {
 			$thumb_id = absint( $input['ucp_featured_image_id'] );
 			if ( $thumb_id > 0 && wp_attachment_is_image( $thumb_id ) ) {
@@ -515,23 +681,21 @@ class UrbanCareProject_Post_Studio {
 			}
 		}
 
-		// 2. Direct Page Gallery (shared across field_story, activity, citizen_science; retained safely when switching to publication).
-		if ( in_array( $studio_type, array( 'field_story', 'activity', 'citizen_science' ), true ) && array_key_exists( '_ucp_gallery_ids', $input ) ) {
+		// 2. Direct Page Gallery (field_story, activity, citizen_science, study_site, gallery, page).
+		if ( in_array( $studio_type, array( 'field_story', 'activity', 'citizen_science', 'study_site', 'gallery', 'page' ), true ) && array_key_exists( '_ucp_gallery_ids', $input ) ) {
 			$gallery_ids = UrbanCareProject_Metadata::sanitize_image_id_array( $input['_ucp_gallery_ids'] );
 			update_post_meta( $post_id, '_ucp_gallery_ids', $gallery_ids );
 		}
 
-		// 3. Shared Study Site, Location, and Coordinates (for field_story, activity, citizen_science).
+		// 3. Shared Study Site, Location, and Coordinates (field_story, activity, citizen_science).
 		if ( in_array( $studio_type, array( 'field_story', 'activity', 'citizen_science' ), true ) ) {
 			$study_site_id = isset( $input['ucp_study_site_id'] ) ? absint( $input['ucp_study_site_id'] ) : 0;
 			if ( $study_site_id > 0 && 'ucp_study_site' === get_post_type( $study_site_id ) ) {
 				$existing_sites = get_post_meta( $post_id, '_ucp_related_site_ids', true );
 				$existing_sites = is_array( $existing_sites ) ? array_values( array_filter( array_map( 'absint', $existing_sites ) ) ) : array();
-				// Place selected primary study site first while keeping any additional linked sites.
-				$merged_sites = array_values( array_unique( array_merge( array( $study_site_id ), $existing_sites ) ) );
+				$merged_sites   = array_values( array_unique( array_merge( array( $study_site_id ), $existing_sites ) ) );
 				update_post_meta( $post_id, '_ucp_related_site_ids', $merged_sites );
 			} elseif ( array_key_exists( 'ucp_study_site_id', $input ) && 0 === $study_site_id ) {
-				// Only clear primary site if user explicitly cleared the dropdown.
 				update_post_meta( $post_id, '_ucp_related_site_ids', array() );
 			}
 
@@ -554,8 +718,8 @@ class UrbanCareProject_Post_Studio {
 			}
 		}
 
-		// 4. Shared Theme Taxonomy (`ucp_theme`).
-		if ( in_array( $studio_type, array( 'field_story', 'activity', 'citizen_science' ), true ) && array_key_exists( 'ucp_themes_present', $input ) ) {
+		// 4. Shared Theme Taxonomy (`ucp_theme` on field_story, activity, citizen_science, team).
+		if ( in_array( $studio_type, array( 'field_story', 'activity', 'citizen_science', 'team' ), true ) && array_key_exists( 'ucp_themes_present', $input ) ) {
 			$raw_themes = isset( $input['ucp_themes'] ) && is_array( $input['ucp_themes'] ) ? $input['ucp_themes'] : array();
 			$term_slugs = array();
 			foreach ( $raw_themes as $raw_slug ) {
@@ -573,7 +737,7 @@ class UrbanCareProject_Post_Studio {
 			wp_set_object_terms( $post_id, array_values( array_unique( $term_slugs ) ), 'ucp_theme', false );
 		}
 
-		// 5. Type-specific fields (never deleting unrelated meta from other post types).
+		// 5. Type-specific metadata handlers.
 		if ( 'field_story' === $studio_type ) {
 			if ( array_key_exists( '_ucp_audio_attachment_id', $input ) ) {
 				update_post_meta( $post_id, '_ucp_audio_attachment_id', absint( $input['_ucp_audio_attachment_id'] ) );
@@ -610,7 +774,6 @@ class UrbanCareProject_Post_Studio {
 				update_post_meta( $post_id, '_ucp_end_date', $end_date );
 			}
 
-			// Manage `ucp_activity_type` taxonomy cleanly for Citizens & Science vs Project Activity.
 			$existing_types = wp_get_object_terms( $post_id, 'ucp_activity_type', array( 'fields' => 'slugs' ) );
 			if ( is_wp_error( $existing_types ) || ! is_array( $existing_types ) ) {
 				$existing_types = array();
@@ -630,7 +793,6 @@ class UrbanCareProject_Post_Studio {
 					update_post_meta( $post_id, '_ucp_citizen_science_category', $cs_category );
 				}
 			} else {
-				// Project Activity: remove `citizen-science` term while preserving other activity types.
 				$filtered_types = array_values( array_diff( $existing_types, array( self::CS_TERM_SLUG ) ) );
 				if ( empty( $filtered_types ) && term_exists( 'fieldwork', 'ucp_activity_type' ) ) {
 					$filtered_types = array( 'fieldwork' );
@@ -669,6 +831,111 @@ class UrbanCareProject_Post_Studio {
 			}
 		}
 
+		if ( 'study_site' === $studio_type ) {
+			if ( array_key_exists( '_ucp_location_name', $input ) ) {
+				update_post_meta( $post_id, '_ucp_location_name', UrbanCareProject_Metadata::sanitize_text( $input['_ucp_location_name'] ) );
+			}
+			if ( array_key_exists( '_ucp_site_category', $input ) ) {
+				update_post_meta( $post_id, '_ucp_site_category', UrbanCareProject_Metadata::sanitize_text( $input['_ucp_site_category'] ) );
+			}
+			if ( array_key_exists( '_ucp_latitude', $input ) ) {
+				$lat = UrbanCareProject_Metadata::sanitize_latitude( $input['_ucp_latitude'] );
+				update_post_meta( $post_id, '_ucp_latitude', null === $lat ? '' : $lat );
+			}
+			if ( array_key_exists( '_ucp_longitude', $input ) ) {
+				$lng = UrbanCareProject_Metadata::sanitize_longitude( $input['_ucp_longitude'] );
+				update_post_meta( $post_id, '_ucp_longitude', null === $lng ? '' : $lng );
+			}
+			if ( array_key_exists( 'ucp_site_meta_present', $input ) ) {
+				update_post_meta( $post_id, '_ucp_coordinates_verified', ! empty( $input['_ucp_coordinates_verified'] ) );
+			}
+		}
+
+		if ( 'team' === $studio_type ) {
+			$team_text_keys = array( '_ucp_role', '_ucp_institutional_affiliation' );
+			foreach ( $team_text_keys as $k ) {
+				if ( array_key_exists( $k, $input ) ) {
+					update_post_meta( $post_id, $k, UrbanCareProject_Metadata::sanitize_text( $input[ $k ] ) );
+				}
+			}
+			$team_url_keys = array( '_ucp_orcid_url', '_ucp_google_scholar_url', '_ucp_researchgate_url', '_ucp_portfolio_url', '_ucp_linkedin_url' );
+			foreach ( $team_url_keys as $k ) {
+				if ( array_key_exists( $k, $input ) ) {
+					update_post_meta( $post_id, $k, UrbanCareProject_Metadata::sanitize_url( $input[ $k ] ) );
+				}
+			}
+			if ( array_key_exists( '_ucp_public_email', $input ) ) {
+				update_post_meta( $post_id, '_ucp_public_email', UrbanCareProject_Metadata::sanitize_email_value( $input['_ucp_public_email'] ) );
+			}
+			if ( array_key_exists( 'ucp_team_meta_present', $input ) ) {
+				update_post_meta( $post_id, '_ucp_show_email', ! empty( $input['_ucp_show_email'] ) );
+			}
+			if ( array_key_exists( '_ucp_display_order', $input ) ) {
+				update_post_meta( $post_id, '_ucp_display_order', UrbanCareProject_Metadata::sanitize_integer( $input['_ucp_display_order'] ) );
+			}
+		}
+
+		if ( 'partner' === $studio_type ) {
+			if ( array_key_exists( '_ucp_partner_type', $input ) ) {
+				update_post_meta( $post_id, '_ucp_partner_type', UrbanCareProject_Metadata::sanitize_partner_type( $input['_ucp_partner_type'] ) );
+			}
+			if ( array_key_exists( '_ucp_project_role', $input ) ) {
+				update_post_meta( $post_id, '_ucp_project_role', UrbanCareProject_Metadata::sanitize_textarea( $input['_ucp_project_role'] ) );
+			}
+			if ( array_key_exists( '_ucp_about', $input ) ) {
+				update_post_meta( $post_id, '_ucp_about', UrbanCareProject_Metadata::sanitize_textarea( $input['_ucp_about'] ) );
+			}
+			if ( array_key_exists( '_ucp_website_url', $input ) ) {
+				update_post_meta( $post_id, '_ucp_website_url', UrbanCareProject_Metadata::sanitize_url( $input['_ucp_website_url'] ) );
+			}
+			if ( array_key_exists( '_ucp_media_id', $input ) ) {
+				$logo_id = absint( $input['_ucp_media_id'] );
+				update_post_meta( $post_id, '_ucp_media_id', $logo_id );
+				if ( $logo_id > 0 && wp_attachment_is_image( $logo_id ) ) {
+					set_post_thumbnail( $post_id, $logo_id );
+				}
+			}
+		}
+
+		if ( 'page' === $studio_type ) {
+			if ( array_key_exists( '_ucp_hero_eyebrow', $input ) ) {
+				update_post_meta( $post_id, '_ucp_hero_eyebrow', UrbanCareProject_Metadata::sanitize_text( $input['_ucp_hero_eyebrow'] ) );
+			}
+			if ( array_key_exists( '_ucp_hero_cta_label', $input ) ) {
+				update_post_meta( $post_id, '_ucp_hero_cta_label', UrbanCareProject_Metadata::sanitize_text( $input['_ucp_hero_cta_label'] ) );
+			}
+			if ( array_key_exists( '_ucp_hero_cta_url', $input ) ) {
+				update_post_meta( $post_id, '_ucp_hero_cta_url', UrbanCareProject_Metadata::sanitize_relative_or_url( $input['_ucp_hero_cta_url'] ) );
+			}
+			if ( array_key_exists( '_ucp_seo_title', $input ) ) {
+				update_post_meta( $post_id, '_ucp_seo_title', UrbanCareProject_Metadata::sanitize_text( $input['_ucp_seo_title'] ) );
+			}
+			if ( array_key_exists( '_ucp_seo_description', $input ) ) {
+				update_post_meta( $post_id, '_ucp_seo_description', UrbanCareProject_Metadata::sanitize_textarea( $input['_ucp_seo_description'] ) );
+			}
+			if ( array_key_exists( 'ucp_page_galleries_present', $input ) ) {
+				$rel_galleries = isset( $input['_ucp_related_gallery_ids'] ) ? UrbanCareProject_Metadata::sanitize_gallery_id_array( $input['_ucp_related_gallery_ids'] ) : array();
+				update_post_meta( $post_id, '_ucp_related_gallery_ids', $rel_galleries );
+			}
+		}
+
+		if ( 'project' === $studio_type ) {
+			if ( array_key_exists( '_ucp_hero_eyebrow', $input ) ) {
+				update_post_meta( $post_id, '_ucp_hero_eyebrow', UrbanCareProject_Metadata::sanitize_text( $input['_ucp_hero_eyebrow'] ) );
+			}
+			foreach ( array( '_ucp_funding_statement', '_ucp_methodology_summary', '_ucp_participation_summary', '_ucp_study_area_overview', '_ucp_seo_description' ) as $k ) {
+				if ( array_key_exists( $k, $input ) ) {
+					update_post_meta( $post_id, $k, UrbanCareProject_Metadata::sanitize_textarea( $input[ $k ] ) );
+				}
+			}
+			if ( array_key_exists( '_ucp_objectives', $input ) ) {
+				update_post_meta( $post_id, '_ucp_objectives', UrbanCareProject_Metadata::sanitize_text_array( $input['_ucp_objectives'] ) );
+			}
+			if ( array_key_exists( '_ucp_seo_title', $input ) ) {
+				update_post_meta( $post_id, '_ucp_seo_title', UrbanCareProject_Metadata::sanitize_text( $input['_ucp_seo_title'] ) );
+			}
+		}
+
 		// 6. Homepage Featured Grid Toggle (`urbancare_featured_grid_ids`).
 		$featured_ids = get_option( 'urbancare_featured_grid_ids', array() );
 		if ( ! is_array( $featured_ids ) ) {
@@ -679,14 +946,16 @@ class UrbanCareProject_Post_Studio {
 		$want_in_grid = ! empty( $input['ucp_in_featured_grid'] );
 		$grid_changed = false;
 
-		if ( $want_in_grid && ! $was_in_grid ) {
-			$featured_ids[] = $post_id;
-			update_option( 'urbancare_featured_grid_ids', $featured_ids );
-			$grid_changed = true;
-		} elseif ( ! $want_in_grid && $was_in_grid ) {
-			$featured_ids = array_values( array_diff( $featured_ids, array( $post_id ) ) );
-			update_option( 'urbancare_featured_grid_ids', $featured_ids );
-			$grid_changed = true;
+		if ( array_key_exists( 'ucp_featured_grid_present', $input ) || $want_in_grid ) {
+			if ( $want_in_grid && ! $was_in_grid ) {
+				$featured_ids[] = $post_id;
+				update_option( 'urbancare_featured_grid_ids', $featured_ids );
+				$grid_changed = true;
+			} elseif ( ! $want_in_grid && $was_in_grid && array_key_exists( 'ucp_featured_grid_present', $input ) ) {
+				$featured_ids = array_values( array_diff( $featured_ids, array( $post_id ) ) );
+				update_option( 'urbancare_featured_grid_ids', $featured_ids );
+				$grid_changed = true;
+			}
 		}
 
 		$saved_post = get_post( $post_id );
@@ -700,7 +969,7 @@ class UrbanCareProject_Post_Studio {
 			'new_studio_type'          => $studio_type,
 			'reclassified'             => $reclassified,
 			'involves_citizen_science' => 'citizen_science' === $old_studio_type || 'citizen_science' === $studio_type,
-			'featured_grid_affected'   => $grid_changed || $was_in_grid || $want_in_grid,
+			'featured_grid_affected'   => $grid_changed || $was_in_grid || $want_in_grid || 'gallery' === $studio_type || 'page' === $studio_type,
 		);
 	}
 }
