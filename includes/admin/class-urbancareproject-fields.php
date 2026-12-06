@@ -31,30 +31,85 @@ class UrbanCareProject_Fields {
 	}
 
 	public function render_page( $post ) {
-		$fields   = UrbanCareProject_Metadata::fields()['ucp_page'];
-		$hero_id  = get_post_thumbnail_id( $post );
-		$hero_alt = $hero_id ? trim( get_post_meta( $hero_id, '_wp_attachment_image_alt', true ) ) : '';
+		$fields          = UrbanCareProject_Metadata::fields()['ucp_page'];
+		$hero_id         = get_post_thumbnail_id( $post );
+		$hero_alt        = $hero_id ? trim( get_post_meta( $hero_id, '_wp_attachment_image_alt', true ) ) : '';
+		$frontend_url    = untrailingslashit( (string) get_option( 'ucp_nextjs_url', '' ) );
+		$route           = class_exists( 'UrbanCareProject_Visual_Editor' ) ? UrbanCareProject_Visual_Editor::route_for_post( $post ) : '/';
+		$preview_url     = $frontend_url ? $frontend_url . $route : '';
+		$visual_edit_url = class_exists( 'UrbanCareProject_Visual_Editor' ) ? UrbanCareProject_Visual_Editor::launch_url( $route, $post->ID ) : '';
+		$visual_sections = get_post_meta( $post->ID, '_ucp_visual_sections', true );
+		$visual_sections = is_array( $visual_sections ) ? $visual_sections : array();
 		wp_nonce_field( self::NONCE_ACTION, self::NONCE_NAME );
 		?>
-		<div class="ucp-field-story-editor">
-			<div class="notice notice-info inline" style="margin: 0 0 20px 0; padding: 14px 18px; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0284c7; border-radius: 2px;">
-				<h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; font-family: monospace;">[ <?php esc_html_e( 'Editorial Page Structure & Publishing Guide', 'urbancareproject' ); ?> ]</h4>
-				<p style="margin: 0 0 6px 0; color: #334155; font-size: 13px;"><strong><?php esc_html_e( '1. Hero Banner:', 'urbancareproject' ); ?></strong> <?php esc_html_e( 'The page Title and Excerpt form the prominent hero heading and introduction. The Hero Eyebrow below sets the monospace uppercase category tag.', 'urbancareproject' ); ?></p>
-				<p style="margin: 0 0 6px 0; color: #334155; font-size: 13px;"><strong><?php esc_html_e( '2. Chapters & Sections:', 'urbancareproject' ); ?></strong> <?php esc_html_e( 'Every Heading 2 (<h2>) in the main editor starts a distinct chapter or section tab on the live website. Subheadings (<h3>), paragraphs, quotes, and bullet lists inside each chapter are rendered with crisp architectural typography.', 'urbancareproject' ); ?></p>
-				<p style="margin: 0; color: #334155; font-size: 13px;"><strong><?php esc_html_e( '3. Status & Revalidation:', 'urbancareproject' ); ?></strong> <?php esc_html_e( 'Always ensure the page status is Published. Saving this page immediately revalidates the Next.js frontend cache.', 'urbancareproject' ); ?></p>
+		<div class="ucp-field-story-editor ucp-visual-page-editor" data-ucp-visual-builder data-preview-url="<?php echo esc_url( $preview_url ); ?>" data-page-slug="<?php echo esc_attr( $post->post_name ); ?>">
+			<div class="ucp-vpb-toolbar">
+				<div>
+					<span class="ucp-vpb-badge">[ <?php esc_html_e( 'VISUAL PAGE BUILDER & LIVE PREVIEW', 'urbancareproject' ); ?> ]</span>
+					<p class="description" style="margin:4px 0 0;">
+						<?php esc_html_e( 'Edit hero copy, reorder structured sections, or launch live click-to-edit mode directly on the Next.js site. Every save creates a WordPress Revision.', 'urbancareproject' ); ?>
+					</p>
+				</div>
+				<div class="ucp-vpb-toolbar__actions">
+					<?php if ( $preview_url ) : ?>
+						<button type="button" class="button" data-ucp-preview-toggle aria-expanded="false">
+							<?php esc_html_e( 'Toggle Live Preview', 'urbancareproject' ); ?>
+						</button>
+					<?php endif; ?>
+					<?php if ( $visual_edit_url && $frontend_url ) : ?>
+						<a href="<?php echo esc_url( $visual_edit_url ); ?>" target="_blank" class="button button-primary">
+							<?php esc_html_e( 'Edit Visually on Live Site ↗', 'urbancareproject' ); ?>
+						</a>
+					<?php endif; ?>
+				</div>
 			</div>
+
+			<?php if ( $preview_url ) : ?>
+				<div class="ucp-vpb-preview-panel" data-ucp-preview-panel hidden>
+					<div class="ucp-vpb-preview-bar">
+						<span class="ucp-vpb-preview-url"><?php echo esc_html( $preview_url ); ?></span>
+						<div class="ucp-vpb-viewport-btns">
+							<button type="button" class="button button-small is-active" data-ucp-vp="100%"><?php esc_html_e( 'Desktop', 'urbancareproject' ); ?></button>
+							<button type="button" class="button button-small" data-ucp-vp="768px"><?php esc_html_e( 'Tablet', 'urbancareproject' ); ?></button>
+							<button type="button" class="button button-small" data-ucp-vp="390px"><?php esc_html_e( 'Mobile', 'urbancareproject' ); ?></button>
+							<button type="button" class="button button-small" data-ucp-preview-reload><?php esc_html_e( 'Reload', 'urbancareproject' ); ?></button>
+						</div>
+					</div>
+					<div class="ucp-vpb-preview-stage">
+						<iframe src="about:blank" data-src="<?php echo esc_url( $preview_url ); ?>" title="<?php esc_attr_e( 'Live page preview', 'urbancareproject' ); ?>" data-ucp-preview-iframe></iframe>
+					</div>
+				</div>
+			<?php endif; ?>
+
 			<section class="ucp-field-story-section">
-				<h3><?php esc_html_e( 'Hero image', 'urbancareproject' ); ?></h3>
-				<p class="description"><?php esc_html_e( 'Choose the lead image shown behind the page title. Add meaningful alternative text in the Media Library.', 'urbancareproject' ); ?></p>
-				<?php foreach ( array( '_ucp_hero_eyebrow', '_ucp_hero_cta_label' ) as $key ) : ?>
-					<?php $this->render_field( $key, $fields[ $key ], get_post_meta( $post->ID, $key, true ) ); ?>
-				<?php endforeach; ?>
+				<h3><?php esc_html_e( 'Hero Block & Primary Call to Action', 'urbancareproject' ); ?></h3>
+				<p class="description"><?php esc_html_e( 'Controls the hero eyebrow, primary CTA button label & target URL, and lead background image.', 'urbancareproject' ); ?></p>
+				<div class="ucp-field-story-grid">
+					<?php foreach ( array( '_ucp_hero_eyebrow', '_ucp_hero_cta_label', '_ucp_hero_cta_url' ) as $key ) : ?>
+						<?php $this->render_field( $key, $fields[ $key ], get_post_meta( $post->ID, $key, true ) ); ?>
+					<?php endforeach; ?>
+				</div>
 				<?php $this->render_media_field( '_ucp_page_hero_id', __( 'Hero image', 'urbancareproject' ), $hero_id, __( 'Choose hero image', 'urbancareproject' ) ); ?>
 				<?php if ( $hero_id ) : ?>
 					<p class="ucp-image-status <?php echo $hero_alt ? 'ucp-image-status--ready' : 'ucp-image-status--warning'; ?>">
 						<?php echo $hero_alt ? esc_html( sprintf( __( 'Alternative text: %s', 'urbancareproject' ), $hero_alt ) ) : esc_html__( 'Alternative text is missing. Edit this image in the Media Library before publishing.', 'urbancareproject' ); ?>
 					</p>
 				<?php endif; ?>
+			</section>
+
+			<section class="ucp-field-story-section ucp-vpb-sections">
+				<div class="ucp-vpb-sections__head">
+					<div>
+						<h3><?php esc_html_e( 'Ordered Content Sections (Visual Builder)', 'urbancareproject' ); ?></h3>
+						<p class="description"><?php esc_html_e( 'Add, drag/reorder, edit, or hide structured sections. Leave empty to continue rendering chapters automatically from the classic editor above.', 'urbancareproject' ); ?></p>
+					</div>
+					<div class="ucp-vpb-sections__actions">
+						<button type="button" class="button" data-ucp-vpb-import><?php esc_html_e( 'Import Chapters from Editor', 'urbancareproject' ); ?></button>
+						<button type="button" class="button button-primary" data-ucp-vpb-add>+ <?php esc_html_e( 'Add Section', 'urbancareproject' ); ?></button>
+					</div>
+				</div>
+				<input type="hidden" name="_ucp_visual_sections" value="<?php echo esc_attr( wp_json_encode( $visual_sections ) ); ?>" data-ucp-vpb-json />
+				<div class="ucp-vpb-list" data-ucp-vpb-list></div>
 			</section>
 			<section class="ucp-field-story-section">
 				<h3><?php esc_html_e( 'Direct page gallery', 'urbancareproject' ); ?></h3>
@@ -321,6 +376,31 @@ class UrbanCareProject_Fields {
 				URBANCAREPROJECT_URL . 'includes/admin/css/urbancareproject-field-story-fields.css',
 				array(),
 				URBANCAREPROJECT_VERSION
+			);
+		}
+		if ( 'ucp_page' === $screen->post_type ) {
+			wp_enqueue_style(
+				'urbancareproject-visual-page-builder',
+				URBANCAREPROJECT_URL . 'includes/admin/css/urbancareproject-visual-page-builder.css',
+				array(),
+				URBANCAREPROJECT_VERSION
+			);
+			wp_enqueue_script(
+				'urbancareproject-visual-page-builder',
+				URBANCAREPROJECT_URL . 'includes/admin/js/urbancareproject-visual-page-builder.js',
+				array(),
+				URBANCAREPROJECT_VERSION,
+				true
+			);
+			$post_id    = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$usage_data = class_exists( 'UrbanCareProject_Post_Studio' ) ? UrbanCareProject_Post_Studio::get_image_usage_map( $post_id ) : array( 'home_hero_ids' => array(), 'usage_map' => array() );
+			wp_localize_script(
+				'urbancareproject-visual-page-builder',
+				'ucpVisualPageBuilder',
+				array(
+					'homeHeroIds' => $usage_data['home_hero_ids'],
+					'usageMap'    => $usage_data['usage_map'],
+				)
 			);
 		}
 	}

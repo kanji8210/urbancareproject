@@ -58,6 +58,8 @@ class UrbanCareProject_Metadata {
 			'ucp_page'        => array(
 				'_ucp_hero_eyebrow'         => self::field( 'Hero eyebrow' ),
 				'_ucp_hero_cta_label'       => self::field( 'Hero CTA label' ),
+				'_ucp_hero_cta_url'         => self::field( 'Hero CTA target URL', 'text', 'string', '', 'sanitize_relative_or_url' ),
+				'_ucp_visual_sections'      => self::visual_sections_array_field(),
 				'_ucp_media_notes'          => self::array_field( 'Image text notes', 'One note per image: alternative text, caption, and credit. Media files are not included in this prefill.' ),
 				'_ucp_gallery_ids'          => self::typed_id_array_field( 'Gallery', 'gallery', 'sanitize_image_id_array' ),
 				'_ucp_related_gallery_ids'  => self::typed_id_array_field( 'Reusable galleries', 'gallery_select', 'sanitize_gallery_id_array' ),
@@ -275,6 +277,29 @@ class UrbanCareProject_Metadata {
 		return $field;
 	}
 
+	private static function visual_sections_array_field() {
+		$field                 = self::field( 'Ordered visual sections', 'visual_sections', 'array', array(), 'sanitize_visual_sections' );
+		$field['items_type']   = 'object';
+		$field['items_schema'] = array(
+			'type'                 => 'object',
+			'additionalProperties' => true,
+			'properties'           => array(
+				'id'           => array( 'type' => 'string' ),
+				'eyebrow'      => array( 'type' => 'string' ),
+				'heading'      => array( 'type' => 'string' ),
+				'subheading'   => array( 'type' => 'string' ),
+				'introduction' => array( 'type' => 'string' ),
+				'body'         => array( 'type' => 'string' ),
+				'quote'        => array( 'type' => 'string' ),
+				'layout'       => array( 'type' => 'string' ),
+				'hidden'       => array( 'type' => 'boolean' ),
+				'galleryIds'   => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ) ),
+				'cards'        => array( 'type' => 'array' ),
+			),
+		);
+		return $field;
+	}
+
 	private static function typed_id_array_field( $label, $input, $sanitize ) {
 		$field             = self::id_array_field( $label, $input );
 		$field['sanitize'] = $sanitize;
@@ -316,6 +341,91 @@ class UrbanCareProject_Metadata {
 
 	public static function sanitize_url( $value ) {
 		return esc_url_raw( $value );
+	}
+
+	public static function sanitize_relative_or_url( $value ) {
+		$value = trim( sanitize_text_field( (string) $value ) );
+		if ( '' === $value ) {
+			return '';
+		}
+		if ( '/' === substr( $value, 0, 1 ) || '#' === substr( $value, 0, 1 ) ) {
+			return preg_replace( '/[^A-Za-z0-9\/_\-#\?=&.%]/', '', $value );
+		}
+		return esc_url_raw( $value );
+	}
+
+	public static function sanitize_visual_sections( $value ) {
+		if ( is_string( $value ) && '' !== trim( $value ) ) {
+			$decoded = json_decode( $value, true );
+			if ( is_array( $decoded ) ) {
+				$value = $decoded;
+			}
+		}
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+
+		$allowed_layouts = array( 'narrative', 'objectives', 'pillars', 'gallery-2', 'gallery-3', 'gallery-4' );
+		$sections        = array();
+
+		foreach ( $value as $index => $section ) {
+			if ( ! is_array( $section ) ) {
+				continue;
+			}
+			$heading = sanitize_text_field( isset( $section['heading'] ) ? $section['heading'] : '' );
+			$body    = isset( $section['body'] ) ? wp_kses_post( $section['body'] ) : '';
+			$quote   = sanitize_textarea_field( isset( $section['quote'] ) ? $section['quote'] : '' );
+			$cards   = array();
+			if ( isset( $section['cards'] ) && is_array( $section['cards'] ) ) {
+				foreach ( $section['cards'] as $card ) {
+					if ( ! is_array( $card ) ) {
+						continue;
+					}
+					$card_title  = sanitize_text_field( isset( $card['title'] ) ? $card['title'] : '' );
+					$card_detail = sanitize_textarea_field( isset( $card['detail'] ) ? $card['detail'] : '' );
+					if ( '' === $card_title && '' === $card_detail ) {
+						continue;
+					}
+					$cards[] = array(
+						'code'   => sanitize_text_field( isset( $card['code'] ) ? $card['code'] : '' ),
+						'tag'    => sanitize_text_field( isset( $card['tag'] ) ? $card['tag'] : '' ),
+						'value'  => sanitize_text_field( isset( $card['value'] ) ? $card['value'] : '' ),
+						'title'  => $card_title,
+						'detail' => $card_detail,
+						'color'  => sanitize_text_field( isset( $card['color'] ) ? $card['color'] : '' ),
+					);
+				}
+			}
+
+			$gallery_ids = isset( $section['galleryIds'] ) ? self::sanitize_image_id_array( $section['galleryIds'] ) : array();
+			if ( '' === $heading && '' === trim( wp_strip_all_tags( $body ) ) && empty( $cards ) && empty( $gallery_ids ) ) {
+				continue;
+			}
+
+			$raw_id = isset( $section['id'] ) && '' !== trim( (string) $section['id'] )
+				? sanitize_title( $section['id'] )
+				: ( $heading ? sanitize_title( $heading ) : 'section-' . ( $index + 1 ) );
+			$layout = isset( $section['layout'] ) ? sanitize_key( $section['layout'] ) : 'narrative';
+			if ( ! in_array( $layout, $allowed_layouts, true ) ) {
+				$layout = 'narrative';
+			}
+
+			$sections[] = array(
+				'id'           => $raw_id,
+				'eyebrow'      => sanitize_text_field( isset( $section['eyebrow'] ) ? $section['eyebrow'] : '' ),
+				'heading'      => $heading,
+				'subheading'   => sanitize_text_field( isset( $section['subheading'] ) ? $section['subheading'] : '' ),
+				'introduction' => sanitize_textarea_field( isset( $section['introduction'] ) ? $section['introduction'] : '' ),
+				'body'         => $body,
+				'quote'        => $quote,
+				'layout'       => $layout,
+				'hidden'       => self::sanitize_boolean( isset( $section['hidden'] ) ? $section['hidden'] : false ),
+				'galleryIds'   => $gallery_ids,
+				'cards'        => $cards,
+			);
+		}
+
+		return $sections;
 	}
 
 	public static function sanitize_email_value( $value ) {

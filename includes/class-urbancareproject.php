@@ -27,6 +27,7 @@ class UrbanCareProject {
 		require_once URBANCAREPROJECT_PATH . 'includes/admin/class-urbancareproject-admin.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/admin/class-urbancareproject-fields.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/admin/class-urbancareproject-post-studio.php';
+		require_once URBANCAREPROJECT_PATH . 'includes/admin/class-urbancareproject-visual-editor.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/api/class-urbancareproject-serializer.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/api/class-urbancareproject-rest-api.php';
 		require_once URBANCAREPROJECT_PATH . 'includes/integration/class-urbancareproject-frontend-sync.php';
@@ -42,6 +43,7 @@ class UrbanCareProject {
 		$admin = new UrbanCareProject_Admin( $this->plugin_name, $this->version );
 		$fields = new UrbanCareProject_Fields();
 		$post_studio = new UrbanCareProject_Post_Studio();
+		$visual_editor = new UrbanCareProject_Visual_Editor();
 		$frontend_sync = new UrbanCareProject_Frontend_Sync();
 
 		$this->loader->add_action( 'init', $content_types, 'register' );
@@ -56,6 +58,9 @@ class UrbanCareProject {
 		$this->loader->add_action( 'admin_enqueue_scripts', $post_studio, 'enqueue_assets' );
 		$this->loader->add_action( 'admin_post_ucp_save_unified_post', $post_studio, 'handle_save' );
 		$this->loader->add_filter( 'post_row_actions', $post_studio, 'add_row_actions', 10, 2 );
+		$this->loader->add_action( 'admin_bar_menu', $visual_editor, 'add_admin_bar_button', 95 );
+		$this->loader->add_filter( 'post_row_actions', $visual_editor, 'add_page_row_actions', 10, 2 );
+		$this->loader->add_action( 'admin_post_ucp_launch_visual_editor', $visual_editor, 'handle_launch_visual_editor' );
 		$this->loader->add_action( 'admin_init', $admin, 'register_settings' );
 		$this->loader->add_action( 'add_meta_boxes', $fields, 'add_meta_boxes' );
 		$this->loader->add_action( 'save_post', $fields, 'save', 10, 2 );
@@ -75,8 +80,10 @@ class UrbanCareProject {
 	}
 
 	private function define_api_hooks() {
-		$api = new UrbanCareProject_REST_API();
+		$api           = new UrbanCareProject_REST_API();
+		$visual_editor = new UrbanCareProject_Visual_Editor();
 		$this->loader->add_action( 'rest_api_init', $api, 'register_routes' );
+		$this->loader->add_action( 'rest_api_init', $visual_editor, 'register_rest_routes' );
 	}
 
 	public function run() {

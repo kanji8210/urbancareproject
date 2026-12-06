@@ -77,6 +77,10 @@ class UrbanCareProject_Serializer {
 				$data[ $public_key ] = array_map( array( $this, 'serialize_activity_phase' ), (array) $value );
 				continue;
 			}
+			if ( '_ucp_visual_sections' === $key ) {
+				$data[ $public_key ] = array_values( array_filter( array_map( array( $this, 'serialize_visual_section' ), (array) $value ) ) );
+				continue;
+			}
 			if ( in_array( $key, self::RELATION_FIELDS, true ) ) {
 				$data[ $public_key ] = array_values( array_filter( array_map( array( $this, 'serialize_relation' ), (array) $value ) ) );
 				continue;
@@ -100,6 +104,28 @@ class UrbanCareProject_Serializer {
 			'ongoing'   => ! empty( $phase['ongoing'] ),
 			'summary'   => isset( $phase['summary'] ) ? $phase['summary'] : '',
 			'image'     => $this->serialize_attachment( isset( $phase['imageId'] ) ? $phase['imageId'] : 0 ),
+		);
+	}
+
+	private function serialize_visual_section( $section ) {
+		if ( ! is_array( $section ) ) {
+			return null;
+		}
+		$gallery_ids = isset( $section['galleryIds'] ) && is_array( $section['galleryIds'] ) ? $section['galleryIds'] : array();
+		return array(
+			'id'           => isset( $section['id'] ) ? (string) $section['id'] : '',
+			'eyebrow'      => isset( $section['eyebrow'] ) ? (string) $section['eyebrow'] : '',
+			'heading'      => isset( $section['heading'] ) ? (string) $section['heading'] : '',
+			'subheading'   => isset( $section['subheading'] ) ? (string) $section['subheading'] : '',
+			'introduction' => isset( $section['introduction'] ) ? (string) $section['introduction'] : '',
+			'body'         => isset( $section['body'] ) ? apply_filters( 'the_content', (string) $section['body'] ) : '',
+			'rawBody'      => isset( $section['body'] ) ? (string) $section['body'] : '',
+			'quote'        => isset( $section['quote'] ) ? (string) $section['quote'] : '',
+			'layout'       => isset( $section['layout'] ) ? (string) $section['layout'] : 'narrative',
+			'hidden'       => ! empty( $section['hidden'] ),
+			'galleryIds'   => array_values( array_map( 'absint', $gallery_ids ) ),
+			'gallery'      => array_values( array_filter( array_map( array( $this, 'serialize_attachment' ), $gallery_ids ) ) ),
+			'cards'        => isset( $section['cards'] ) && is_array( $section['cards'] ) ? array_values( $section['cards'] ) : array(),
 		);
 	}
 
