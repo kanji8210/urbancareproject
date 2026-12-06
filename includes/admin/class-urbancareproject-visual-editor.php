@@ -37,6 +37,7 @@ class UrbanCareProject_Visual_Editor {
 			'headerCtaUrl'           => '/research',
 			'partnerPinnedFirstSlug' => 'institut-de-recherche-pour-le-developpement',
 			'navLabels'              => array(
+				'/activities'      => 'Research Activities',
 				'/research'        => 'Research',
 				'/observatory'     => 'Observatory',
 				'/public-policies' => 'Public Policies',
