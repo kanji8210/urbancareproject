@@ -302,6 +302,7 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 		$location        = $this->resolve_location( $post );
 		$research_lenses = $this->resolve_research_lenses( $post );
 		$focus           = $this->resolve_focus( $post );
+		$video_url       = trim( (string) get_post_meta( $post->ID, '_ucp_video_url', true ) );
 
 		return array(
 			'id'              => (int) $post->ID,
@@ -315,6 +316,8 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 			'focus'           => $focus,
 			'excerpt'         => $excerpt,
 			'featured_image'  => $image,
+			'media_type'      => ( ! empty( $image['type'] ) ? $image['type'] : 'image' ),
+			'video_url'       => $video_url,
 			'date'            => get_the_date( 'c', $post ),
 		);
 	}
@@ -489,15 +492,36 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 
 	private function resolve_featured_image( $post ) {
 		$thumb_id = get_post_thumbnail_id( $post->ID );
+		$poster   = '';
+		$alt      = get_the_title( $post );
+
 		if ( $thumb_id ) {
-			$url = wp_get_attachment_image_url( $thumb_id, 'full' );
-			$alt = get_post_meta( $thumb_id, '_wp_attachment_image_alt', true );
-			if ( $url ) {
-				return array(
-					'url' => $url,
-					'alt' => $alt ? $alt : get_the_title( $post ),
-				);
+			$url  = wp_get_attachment_image_url( $thumb_id, 'full' );
+			$meta_alt = get_post_meta( $thumb_id, '_wp_attachment_image_alt', true );
+			if ( $meta_alt ) {
+				$alt = $meta_alt;
 			}
+			if ( $url ) {
+				$poster = $url;
+			}
+		}
+
+		$video_url = trim( (string) get_post_meta( $post->ID, '_ucp_video_url', true ) );
+		if ( '' !== $video_url && preg_match( '/\.(mp4|webm|mov|m4v|ogv|ogg)(\?|#|$)/i', $video_url ) ) {
+			return array(
+				'url'    => $video_url,
+				'alt'    => $alt,
+				'type'   => 'video',
+				'poster' => $poster ? $poster : '/images/urbancare/home/field-stories-gateway.webp',
+			);
+		}
+
+		if ( $poster ) {
+			return array(
+				'url'  => $poster,
+				'alt'  => $alt,
+				'type' => 'image',
+			);
 		}
 
 		$media_id = get_post_meta( $post->ID, '_ucp_media_id', true );
@@ -505,15 +529,17 @@ class UrbanCareProject_REST_API extends WP_REST_Controller {
 			$url = wp_get_attachment_image_url( $media_id, 'full' );
 			if ( $url ) {
 				return array(
-					'url' => $url,
-					'alt' => get_the_title( $post ),
+					'url'  => $url,
+					'alt'  => get_the_title( $post ),
+					'type' => 'image',
 				);
 			}
 		}
 
 		return array(
-			'url' => '/images/urbancare/home/field-stories-gateway.webp',
-			'alt' => get_the_title( $post ),
+			'url'  => '/images/urbancare/home/field-stories-gateway.webp',
+			'alt'  => get_the_title( $post ),
+			'type' => 'image',
 		);
 	}
 }
