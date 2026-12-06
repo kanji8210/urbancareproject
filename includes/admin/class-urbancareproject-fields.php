@@ -171,7 +171,7 @@ class UrbanCareProject_Fields {
 				<h3><?php esc_html_e( 'Programme timing', 'urbancareproject' ); ?></h3>
 				<p class="description"><?php esc_html_e( 'Set the overall period and primary place for this programme strand.', 'urbancareproject' ); ?></p>
 				<div class="ucp-activity-grid">
-					<?php foreach ( array( '_ucp_start_date', '_ucp_end_date', '_ucp_ongoing', '_ucp_location', '_ucp_display_order', '_ucp_featured' ) as $key ) : ?>
+					<?php foreach ( array( '_ucp_start_date', '_ucp_end_date', '_ucp_ongoing', '_ucp_location', '_ucp_video_url', '_ucp_display_order', '_ucp_featured' ) as $key ) : ?>
 						<?php $this->render_field( $key, $fields[ $key ], get_post_meta( $post->ID, $key, true ) ); ?>
 					<?php endforeach; ?>
 				</div>

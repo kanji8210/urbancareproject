@@ -101,6 +101,7 @@ class UrbanCareProject_Metadata {
 				'_ucp_display_order'       => self::field( 'Display order', 'number', 'integer', 0, 'sanitize_integer', 'min="0"' ),
 				'_ucp_featured'            => self::field( 'Featured activity', 'checkbox', 'boolean', false, 'sanitize_boolean' ),
 				'_ucp_citizen_science_category' => self::field( 'Citizens & Science category', 'select', 'string', '', 'sanitize_citizen_science_category', '', self::citizen_science_categories() ),
+				'_ucp_video_url'           => self::field( 'Lead / activity video URL', 'url', 'string', '', 'sanitize_url' ),
 				'_ucp_latitude'            => self::field( 'Latitude', 'number', 'number', null, 'sanitize_latitude', 'step="any"' ),
 				'_ucp_longitude'           => self::field( 'Longitude', 'number', 'number', null, 'sanitize_longitude', 'step="any"' ),
 				'_ucp_activity_date'       => self::legacy_field( 'Activity date', 'date', 'string', '', 'sanitize_date' ),

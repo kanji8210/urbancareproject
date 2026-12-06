@@ -465,32 +465,26 @@ $new_type_key = isset( $_GET['ucp_studio_new_type'] ) ? sanitize_key( $_GET['ucp
 					</div>
 				</section>
 
-				<!-- CONDITIONAL: FIELD STORIES AUDIO & VIDEO -->
+				<!-- CONDITIONAL: FIELD STORIES AUDIO & CREDITS -->
 				<section class="ucp-studio-panel" data-studio-types="field_story">
 					<div class="ucp-studio-section-head">
 						<span class="ucp-studio-step">FIELD MEDIA</span>
-						<h2><?php esc_html_e( 'Field Audio, Transcript & Geolocated Video', 'urbancareproject' ); ?></h2>
+						<h2><?php esc_html_e( 'Field Audio, Transcript & Story Credits', 'urbancareproject' ); ?></h2>
 					</div>
-					<div class="ucp-field-row-2">
-						<div class="ucp-field-group">
-							<label class="ucp-field-label"><?php esc_html_e( 'Field Audio File (.mp3 / .wav)', 'urbancareproject' ); ?></label>
-							<div class="ucp-media-picker" data-ucp-audio-picker>
-								<input type="hidden" name="_ucp_audio_attachment_id" value="<?php echo esc_attr( $audio_id ); ?>" data-ucp-audio-id />
-								<div class="ucp-audio-preview" data-ucp-audio-preview>
-									<?php if ( $audio_url ) : ?>
-										<div class="ucp-file-chip"><?php echo esc_html( $audio_filename ); ?></div>
-										<audio controls preload="metadata" src="<?php echo esc_url( $audio_url ); ?>" style="width:100%;margin-top:6px;"></audio>
-									<?php endif; ?>
-								</div>
-								<div class="ucp-media-picker__actions">
-									<button type="button" class="button" data-ucp-audio-select><?php esc_html_e( 'Upload / Choose Audio', 'urbancareproject' ); ?></button>
-									<button type="button" class="button-link-delete" data-ucp-audio-remove<?php echo $audio_id ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'urbancareproject' ); ?></button>
-								</div>
+					<div class="ucp-field-group">
+						<label class="ucp-field-label"><?php esc_html_e( 'Field Audio File (.mp3 / .wav)', 'urbancareproject' ); ?></label>
+						<div class="ucp-media-picker" data-ucp-audio-picker>
+							<input type="hidden" name="_ucp_audio_attachment_id" value="<?php echo esc_attr( $audio_id ); ?>" data-ucp-audio-id />
+							<div class="ucp-audio-preview" data-ucp-audio-preview>
+								<?php if ( $audio_url ) : ?>
+									<div class="ucp-file-chip"><?php echo esc_html( $audio_filename ); ?></div>
+									<audio controls preload="metadata" src="<?php echo esc_url( $audio_url ); ?>" style="width:100%;margin-top:6px;"></audio>
+								<?php endif; ?>
 							</div>
-						</div>
-						<div class="ucp-field-group">
-							<label for="_ucp_video_url" class="ucp-field-label"><?php esc_html_e( 'Geolocated Video URL (YouTube / Vimeo)', 'urbancareproject' ); ?></label>
-							<input type="url" id="_ucp_video_url" name="_ucp_video_url" class="widefat" value="<?php echo esc_attr( $video_url ); ?>" placeholder="https://www.youtube.com/watch?v=..." />
+							<div class="ucp-media-picker__actions">
+								<button type="button" class="button" data-ucp-audio-select><?php esc_html_e( 'Upload / Choose Audio', 'urbancareproject' ); ?></button>
+								<button type="button" class="button-link-delete" data-ucp-audio-remove<?php echo $audio_id ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'urbancareproject' ); ?></button>
+							</div>
 						</div>
 					</div>
 					<div class="ucp-field-group">
@@ -870,11 +864,12 @@ $new_type_key = isset( $_GET['ucp_studio_new_type'] ) ? sanitize_key( $_GET['ucp
 					</div>
 				</section>
 
-				<!-- LEAD / FEATURED IMAGE / PORTRAIT -->
+				<!-- LEAD / FEATURED IMAGE OR VIDEO (BOTH OPTIONS) -->
 				<?php if ( ! in_array( $initial_type, array( 'gallery', 'partner' ), true ) ) : ?>
 					<section class="ucp-studio-panel">
-						<h3><?php echo 'team' === $initial_type ? esc_html__( 'Portrait Photo', 'urbancareproject' ) : esc_html__( 'Lead / Featured Image', 'urbancareproject' ); ?></h3>
+						<h3><?php echo 'team' === $initial_type ? esc_html__( 'Portrait Photo', 'urbancareproject' ) : esc_html__( 'Lead Media: Featured Image & Video', 'urbancareproject' ); ?></h3>
 						<div class="ucp-lead-image" data-ucp-lead-image>
+							<p class="ucp-field-label" style="margin-top:0;"><?php echo 'team' === $initial_type ? esc_html__( 'Portrait Image', 'urbancareproject' ) : esc_html__( 'Option 1: Featured Image', 'urbancareproject' ); ?></p>
 							<input type="hidden" name="ucp_featured_image_id" value="<?php echo esc_attr( $featured_image_id ); ?>" data-ucp-lead-id />
 							<div class="ucp-lead-image__preview" data-ucp-lead-preview>
 								<?php if ( $featured_img_url ) : ?>
@@ -892,6 +887,23 @@ $new_type_key = isset( $_GET['ucp_studio_new_type'] ) ? sanitize_key( $_GET['ucp
 								<button type="button" class="button" data-ucp-lead-select><?php esc_html_e( 'Choose Image', 'urbancareproject' ); ?></button>
 								<button type="button" class="button-link-delete" data-ucp-lead-remove<?php echo $featured_image_id ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'urbancareproject' ); ?></button>
 							</div>
+						</div>
+
+						<div class="ucp-field-group" data-studio-types="field_story,activity,citizen_science" style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">
+							<label for="_ucp_video_url" class="ucp-field-label">
+								<?php esc_html_e( 'Option 2: YouTube / Vimeo / MP4 Video URL', 'urbancareproject' ); ?>
+							</label>
+							<input
+								type="url"
+								id="_ucp_video_url"
+								name="_ucp_video_url"
+								class="widefat"
+								value="<?php echo esc_attr( $video_url ); ?>"
+								placeholder="https://www.youtube.com/watch?v=... or .mp4"
+							/>
+							<p class="description" style="margin-top:5px;">
+								<?php esc_html_e( 'Optional alternative to Featured Image. Plays on card hover on the grid (keeping the Featured Image above as poster thumbnail if both are set).', 'urbancareproject' ); ?>
+							</p>
 						</div>
 					</section>
 				<?php endif; ?>

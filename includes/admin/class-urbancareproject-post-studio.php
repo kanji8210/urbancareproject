@@ -716,6 +716,9 @@ class UrbanCareProject_Post_Studio {
 				$lng = UrbanCareProject_Metadata::sanitize_longitude( $input['_ucp_longitude'] );
 				update_post_meta( $post_id, '_ucp_longitude', null === $lng ? '' : $lng );
 			}
+			if ( array_key_exists( '_ucp_video_url', $input ) ) {
+				update_post_meta( $post_id, '_ucp_video_url', UrbanCareProject_Metadata::sanitize_url( $input['_ucp_video_url'] ) );
+			}
 		}
 
 		// 4. Shared Theme Taxonomy (`ucp_theme` on field_story, activity, citizen_science, team).
@@ -744,9 +747,6 @@ class UrbanCareProject_Post_Studio {
 			}
 			if ( array_key_exists( '_ucp_audio_transcript', $input ) ) {
 				update_post_meta( $post_id, '_ucp_audio_transcript', UrbanCareProject_Metadata::sanitize_textarea( $input['_ucp_audio_transcript'] ) );
-			}
-			if ( array_key_exists( '_ucp_video_url', $input ) ) {
-				update_post_meta( $post_id, '_ucp_video_url', UrbanCareProject_Metadata::sanitize_url( $input['_ucp_video_url'] ) );
 			}
 			if ( array_key_exists( '_ucp_creator_credit', $input ) ) {
 				update_post_meta( $post_id, '_ucp_creator_credit', UrbanCareProject_Metadata::sanitize_text( $input['_ucp_creator_credit'] ) );
